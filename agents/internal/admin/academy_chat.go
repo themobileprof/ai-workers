@@ -284,7 +284,7 @@ func (s *Server) academyOnboardText(_ context.Context, in acadchat.Inbound) stri
 	if who == "" {
 		who = "there"
 	}
-	return "Welcome " + who + ".\n\nStart here: https://lms.themobileprof.com/mini-courses/scholarship"
+	return "Welcome " + who + ".\n\nStart here: https://lms.themobileprof.com/mini-courses/scholarship\n\nType /invite for your personal link — when a friend signs up on that page and joins this class, it counts toward the daily ₦500 airtime."
 }
 
 func (s *Server) academyRequest(_ context.Context, in acadchat.Inbound, d acadchat.Decision, m CommunityMandate, thread []OpsChatLine) contract.Request {

@@ -211,6 +211,9 @@ func TestTelegramWelcomePointsAtScholarship(t *testing.T) {
 	if !strings.Contains(resp.OutputText, "Welcome Ada") || !strings.Contains(resp.OutputText, scholarshipMiniCourseURL) {
 		t.Fatalf("%s", resp.OutputText)
 	}
+	if !strings.Contains(resp.OutputText, "/invite") || !strings.Contains(resp.OutputText, "₦500") {
+		t.Fatalf("welcome missing invite airtime: %s", resp.OutputText)
+	}
 	if strings.Contains(resp.OutputText, "Which course") {
 		t.Fatalf("welcome still asked a course: %s", resp.OutputText)
 	}
