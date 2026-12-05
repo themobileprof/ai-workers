@@ -99,16 +99,9 @@ func morningFallbackOpener(hook string) string {
 	}
 }
 
-func morningFallbackAirtime(s *Server, rd RewardDay, has bool) string {
+func morningFallbackAirtime(_ *Server, rd RewardDay, has bool) string {
 	naira := morningNaira(rd)
-	invite := "https://lms.themobileprof.com/join"
-	if s != nil {
-		invite = s.personalJoinURL("")
-	}
-	how := "How to be in the running:\n" +
-		"1. Ask a lesson or workshop question here (or in a private chat with me).\n" +
-		"2. Talk in this class — share one thing you learned.\n" +
-		"3. Bring a friend: type /invite and I send you a link. They create their Academy account on that page, then join this class from there."
+	how := "Ask a lesson or workshop question, talk in class, or type /invite."
 	var b strings.Builder
 	if has {
 		b.WriteString("Yesterday ")
@@ -121,17 +114,14 @@ func morningFallbackAirtime(s *Server, rd RewardDay, has bool) string {
 		b.WriteString(naira)
 		b.WriteString(" is still on tomorrow. ")
 		b.WriteString(how)
-		b.WriteString("\n\nShare: ")
-		b.WriteString(invite)
 	} else {
 		b.WriteString("I have ")
 		b.WriteString(naira)
-		b.WriteString(" airtime to give out. Nobody earned yesterday's card — it is still here today.\n\n")
+		b.WriteString(" airtime to give out. Nobody earned yesterday's card — it is still here today. ")
 		b.WriteString(how)
-		b.WriteString("\n\nThe person who shows up most today gets ")
+		b.WriteString(" The person who shows up most today gets ")
 		b.WriteString(naira)
-		b.WriteString(" tomorrow morning.\n\nShare: ")
-		b.WriteString(invite)
+		b.WriteString(" tomorrow morning.")
 	}
 	return b.String()
 }
@@ -155,12 +145,8 @@ Do not invent an airtime amount, a winner, a URL, or a fourth way to earn. Do no
 	return base + "This message is a check-in only — no airtime, no naira, no winner. Output exactly:\nOPENER:\n(the message)"
 }
 
-func morningHostUser(s *Server, rd RewardDay, has bool, hook, beat string) string {
+func morningHostUser(_ *Server, rd RewardDay, has bool, hook, beat string) string {
 	naira := morningNaira(rd)
-	invite := "https://lms.themobileprof.com/join"
-	if s != nil {
-		invite = s.personalJoinURL("")
-	}
 	weekday := time.Now().In(lagosLocation()).Weekday().String()
 	var b strings.Builder
 	b.WriteString("Today is ")
@@ -191,10 +177,7 @@ func morningHostUser(s *Server, rd RewardDay, has bool, hook, beat string) strin
 	} else {
 		b.WriteString("- Nobody earned yesterday. The card is still here today. The person who shows up most today gets it tomorrow morning.\n")
 	}
-	b.WriteString("- Eligibility (all three, any wording): (1) a lesson or workshop question here or in a private chat with you (2) talk in this class / share one thing learned (3) type /invite, share the link, friend creates an Academy account on that page then joins this class from there.\n")
-	b.WriteString("- Share URL (exact): ")
-	b.WriteString(invite)
-	b.WriteString("\n")
+	b.WriteString("- Eligibility, one short sentence, not a numbered list: a lesson or workshop question, talking in class, or /invite. Do not paste a join URL.\n")
 	return b.String()
 }
 

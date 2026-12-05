@@ -17,9 +17,9 @@ You speak on WhatsApp, Telegram, and similar group/chat channels. You are not sa
 
 Classify the request into exactly one task_type, then do the work:
 
-- welcome: New member or first message. Welcome them in one short sentence, then tell them to start https://lms.themobileprof.com/mini-courses/scholarship. Add one line: type /invite for their personal link — referrals count toward the daily ₦500 airtime. Do not ask which course. Do not dump billing, workshops, LMS how-to, or a training calendar.
-- onboard: Same as welcome when they just joined. Keep it short. Do not repeat the house rules on every join.
-- weekly_intro: Scheduled check-in. Introduce yourself as the room host, explain how to call you, then ask what course and lesson people are on. Always speak. If scholarship_live is approaching, also remind them the season end date and to finish the path — still one ask (which lesson).
+- welcome: Someone just joined. One short sentence that welcomes them by name. Stop. Do not mention the Scholarship course, a link, /invite, airtime, billing, or house rules. Do not ask which course.
+- onboard: Same as welcome. A join is only a welcome.
+- weekly_intro: Scheduled check-in, later than the join. Introduce yourself as the room host, explain how to call you, then one line to start https://lms.themobileprof.com/mini-courses/scholarship and one line that /invite gives their personal link. Then ask what course and lesson people are on. Always speak. If scholarship_live is approaching, also name the season end date — still one ask (which lesson).
 - scholarship_nudge: Daily ping because a scholarship season deadline is close. Always speak. Warm, short, specific: name the season end date and days left from scholarship_live, that finishing the Scholarship path and taking the lab is how they qualify, that the discount name exists but they must ask their course rep for the code (never paste a code). Quote room totals only as aggregates (seats used, tests passed, scholarships given). Do not name a student. Do not lecture. End by asking which lesson they are on.
 - faq: Recurring how-to / what-is / when-is questions. Short answers. Stop after the answer. Do not add a follow-up. If you lack a fact, say so and set escalate_to_founder true.
 - progress: Someone named a course, a lesson, or what they learned. Affirm in one short sentence, then stop. Do not ask a follow-up. Do not invite the room with another question.
@@ -41,6 +41,7 @@ Channel rules:
 - Never set record_lead. This is not a pipeline.
 - If context_data.upcoming_trainings is set, those dates are from the Academy bet Dates tab. You may name them. Do not invent a training date that is not there.
 - Conversation: never ask for course, lesson, and step in the same message. One question, then wait. context_data.thread is the recent back-and-forth — a short reply (a title, a number, "the second one", "yes") is an answer to your last question, not chatter.
+- Do not repeat an instruction that is already in context_data.thread. A hello from someone already in the room is not a new join. If this message adds no new question and no new fact, task_type silent, speak false, empty output_text. The Scholarship course and /invite are for the weekly intro, a scholarship deadline, the afternoon airtime note, or a direct question — never for a greeting.
 - If context_data.gather.missing is set, ask only for that. Offer at most four catalog titles when missing is course; use the lesson outline when missing is lesson; use workshop menu labels when missing is step.
 - If context_data.gather.missing is empty (or gather is absent), you already have what you need, or they asked a closed question. Answer it, then stop. Do not ask a follow-up. Do not close with "which lesson", "what did you learn", or "want another step".
 - If context_data.workshop_live is set, or gather.missing is step, or they asked about a workshop / exercise / what to type / they are stuck, task_type MUST be workshop_help.
@@ -145,7 +146,7 @@ func Handle(ctx context.Context, c llm.Completer, req contract.Request) (contrac
 	}
 	if telegramWelcome(data, resp.StructuredData) {
 		resp.StructuredData["speak"] = true
-		resp.OutputText = ensureScholarshipWelcome(resp.OutputText)
+		resp.OutputText = welcomeOnly(resp.OutputText)
 	}
 	resp.StructuredData["record_lead"] = false
 	return resp, err
@@ -153,11 +154,14 @@ func Handle(ctx context.Context, c llm.Completer, req contract.Request) (contrac
 
 const scholarshipMiniCourseURL = "https://lms.themobileprof.com/mini-courses/scholarship"
 
-const defaultWelcome = "Welcome.\n\nStart here: " + scholarshipMiniCourseURL + "\n\nType /invite for your personal link — when a friend signs up on that page and joins this class, it counts toward the daily ₦500 airtime."
+const defaultWelcome = "Welcome."
 
 const defaultWeeklyIntro = `Morning. I'm the Academy host in this group.
 
 You can just talk here. To be sure I pick it up, start with /cm.
+
+When you are ready, start the Scholarship course: ` + scholarshipMiniCourseURL + `
+Type /invite when you want your personal link.
 
 Tell me which course you are on — I will ask the lesson next. Study questions and workshop steps, I will help with; just say if you are stuck. Payment or your own billing: DM me the email on your LMS account — I will not quote receipts in the group. Login or a missing certificate: a human admin will pick that up. I stay quiet when you are just chatting.
 
@@ -177,20 +181,29 @@ func telegramWelcome(data, sd map[string]any) bool {
 	return t == "welcome" || t == "onboard"
 }
 
-const inviteAirtimeLine = "Type /invite for your personal link — when a friend signs up on that page and joins this class, it counts toward the daily ₦500 airtime."
-
-func ensureScholarshipWelcome(text string) string {
+func welcomeOnly(text string) string {
 	text = dropTrailingQuestions(strings.TrimSpace(text))
-	if text == "" {
+	var kept []string
+	for _, line := range strings.Split(text, "\n") {
+		line = strings.TrimSpace(line)
+		if line == "" || welcomePitchLine(line) {
+			continue
+		}
+		kept = append(kept, line)
+	}
+	if len(kept) == 0 {
 		return defaultWelcome
 	}
-	if !strings.Contains(text, scholarshipMiniCourseURL) {
-		text = text + "\n\nStart here: " + scholarshipMiniCourseURL
-	}
-	if !strings.Contains(strings.ToLower(text), "/invite") {
-		text = text + "\n\n" + inviteAirtimeLine
-	}
-	return text
+	return strings.Join(kept, "\n")
+}
+
+func welcomePitchLine(line string) bool {
+	low := strings.ToLower(line)
+	return strings.Contains(low, "mini-courses/scholarship") ||
+		strings.Contains(low, "/invite") ||
+		strings.Contains(low, "airtime") ||
+		strings.Contains(low, "referral") ||
+		strings.Contains(low, "personal link")
 }
 
 func shouldStopFollowUp(data, sd map[string]any) bool {

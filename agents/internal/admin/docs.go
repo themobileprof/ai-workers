@@ -158,7 +158,7 @@ var docCatalog = []DocMeta{
 		Kicker:   "Room voice",
 		Path:     "POST /departments/community",
 		Wire:     "live",
-		Summary:  "Mandated Academy Telegram rooms, live LMS catalog, join welcome to the Scholarship mini-course, DM billing email, /invite landing (LMS + Telegram), Monday intro, daily ₦500 airtime even when nobody qualified, morning check-in only after a student day, /cm. After a student answers an enquiry the host stops. WhatsApp Cloud API cannot join ordinary groups.",
+		Summary:  "Mandated Academy Telegram rooms, live LMS catalog, a join that only welcomes, Scholarship course and /invite on the Monday intro, DM billing email, daily ₦500 airtime even when nobody qualified, morning check-in only after a student day, /cm. It stays quiet when a message adds nothing new. After a student answers an enquiry the host stops. WhatsApp Cloud API cannot join ordinary groups.",
 		Prefixes: []string{"/cm", "/community", "Academy Telegram group"},
 	},
 	{

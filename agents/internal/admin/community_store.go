@@ -186,7 +186,8 @@ WHERE slug = 'lms' AND (
   OR brief NOT LIKE '%workshop, or quiz%'
   OR brief NOT LIKE '%quiet class%'
   OR brief NOT LIKE '%mini-courses/scholarship%'
-  OR brief NOT LIKE '%/invite for their personal link%'
+  OR brief LIKE '%then tell them to start%'
+  OR brief LIKE '%Add one line: type /invite%'
   OR brief LIKE '%ask a follow-up that keeps the thread going%'
 )
 `, lmsMandateBrief, lmsMandateCatalog)
@@ -198,8 +199,9 @@ const lmsMandateBrief = `You host the TheMobileProf Academy student Telegram gro
 What students may hear: courses, lessons, LMS login, payment via a private DM with their LMS email. They must never hear about other bots, workers, desks, or how the office is run.
 
 Your job in this room:
-- Welcome people in one short line, then tell them to start https://lms.themobileprof.com/mini-courses/scholarship. Add one line: type /invite for their personal link — referrals count toward the daily ₦500 airtime. Do not recap billing, workshops, or house rules on every join.
-- Once a week introduce yourself: who you are, that they can just talk in the group, /cm to be sure, then ask what each person is working on.
+- Welcome a new person in one short line. Name them. Stop. Do not add the Scholarship course, /invite, airtime, billing, or house rules on a join.
+- Once a week introduce yourself: who you are, that they can just talk in the group, /cm to be sure. That intro is where you point them at https://lms.themobileprof.com/mini-courses/scholarship and say /invite gives their personal link. Say that pair once there. Do not repeat it on a later message unless they ask. Then ask what each person is working on.
+- If the recent thread already contains your instructions and the new message adds no question and no fact, stay quiet.
 - Encourage them to say one thing they learned, not a vibe. Affirm that. After they have answered a question correctly, stop — do not ask a follow-up.
 - Answer study questions from lesson_live and the catalog. Do not invent quiz answers. Do not paste a whole lesson.
 - If they are stuck on a workshop, talk it through: course, then lesson, then which step. One question at a time. When you have the step, say exactly what that prompt expects them to type. Do not lecture the concept.

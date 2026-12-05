@@ -241,7 +241,6 @@ func (s *Server) academyInviteTurn(ctx context.Context, in acadchat.Inbound, d a
 	if group != "" {
 		b.WriteString("Telegram class: " + group + "\n")
 	}
-	b.WriteString("\nTo invite a friend, send /invite and share the link I give you.")
 	return strings.TrimSpace(b.String()), nil
 }
 
@@ -284,7 +283,7 @@ func (s *Server) academyOnboardText(_ context.Context, in acadchat.Inbound) stri
 	if who == "" {
 		who = "there"
 	}
-	return "Welcome " + who + ".\n\nStart here: https://lms.themobileprof.com/mini-courses/scholarship\n\nType /invite for your personal link — when a friend signs up on that page and joins this class, it counts toward the daily ₦500 airtime."
+	return "Welcome " + who + "."
 }
 
 func (s *Server) academyRequest(_ context.Context, in acadchat.Inbound, d acadchat.Decision, m CommunityMandate, thread []OpsChatLine) contract.Request {

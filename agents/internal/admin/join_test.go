@@ -60,7 +60,7 @@ func TestDailyGroupTextRemindsAirtimeWhenNobodyWon(t *testing.T) {
 	if !strings.Contains(got, "₦500") || !strings.Contains(got, "Nobody earned") {
 		t.Fatal(got)
 	}
-	if !strings.Contains(got, "lesson or workshop") || !strings.Contains(got, "/invite") || !strings.Contains(got, "Talk in this class") {
+	if !strings.Contains(got, "lesson or workshop") || !strings.Contains(got, "/invite") || !strings.Contains(got, "talk in class") {
 		t.Fatal(got)
 	}
 	low := strings.ToLower(got)

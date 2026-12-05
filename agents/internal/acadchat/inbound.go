@@ -234,7 +234,10 @@ func Decide(in Inbound) Decision {
 		}
 	}
 	if task == "" {
-		task = "Welcome this person and ask which course and lesson they are on."
+		if in.Group {
+			return Decision{Kind: KindSkip}
+		}
+		task = "The student opened a private chat and has not asked anything yet. Say you are here, then wait. Do not treat them as a new join. Do not mention the Scholarship course or /invite."
 	}
 	if LooksLikePayment(task) && in.Group {
 		task += "\n(Payment asked in a group: do not quote billing status. Tell them to DM this bot the LMS email.)"
