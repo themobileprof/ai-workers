@@ -18,13 +18,13 @@ type dailyMorningPosts struct {
 	FromLLM bool
 }
 
-func (s *Server) dailyGroupPosts(ctx context.Context, rd RewardDay, has bool, beat string) dailyMorningPosts {
+func (s *Server) dailyGroupPosts(ctx context.Context, rd RewardDay, has bool, beat string, reached bool) dailyMorningPosts {
 	beat = dailyEngageBeat(beat)
 	hook := morningHook(rd.Day)
 	fallback := dailyMorningPosts{
 		Hook:    hook,
 		Opener:  morningFallbackOpener(hook),
-		Airtime: morningFallbackAirtime(s, rd, has),
+		Airtime: morningFallbackAirtime(s, rd, has, reached),
 	}
 	if s == nil || s.guide == nil {
 		return fallback
@@ -38,7 +38,7 @@ func (s *Server) dailyGroupPosts(ctx context.Context, rd RewardDay, has bool, be
 		System: morningHostSystem(beat),
 		Messages: []llm.Message{{
 			Role:    "user",
-			Content: morningHostUser(s, rd, has, hook, beat),
+			Content: morningHostUser(s, rd, has, hook, beat, reached),
 		}},
 		Plain: true,
 	})
@@ -60,7 +60,7 @@ func (s *Server) dailyGroupPosts(ctx context.Context, rd RewardDay, has bool, be
 	if airtime == "" {
 		airtime = strings.TrimSpace(raw)
 	}
-	if morningAirtimeOK(airtime, rd, has) {
+	if morningAirtimeOK(airtime, rd, has) && airtimeReachOK(airtime, has, reached) {
 		fallback.Airtime = airtime
 		fallback.FromLLM = true
 	}
@@ -68,8 +68,8 @@ func (s *Server) dailyGroupPosts(ctx context.Context, rd RewardDay, has bool, be
 }
 
 func (s *Server) dailyGroupText(ctx context.Context, rd RewardDay, has bool) string {
-	p := s.dailyGroupPosts(ctx, rd, has, "airtime")
-	c := s.dailyGroupPosts(ctx, rd, has, "checkin")
+	p := s.dailyGroupPosts(ctx, rd, has, "airtime", false)
+	c := s.dailyGroupPosts(ctx, rd, has, "checkin", false)
 	return strings.TrimSpace(c.Opener + "\n\n" + p.Airtime)
 }
 
@@ -99,7 +99,7 @@ func morningFallbackOpener(hook string) string {
 	}
 }
 
-func morningFallbackAirtime(_ *Server, rd RewardDay, has bool) string {
+func morningFallbackAirtime(_ *Server, rd RewardDay, has, reached bool) string {
 	naira := morningNaira(rd)
 	how := "Ask a lesson or workshop question, talk in class, or type /invite."
 	var b strings.Builder
@@ -108,9 +108,16 @@ func morningFallbackAirtime(_ *Server, rd RewardDay, has bool) string {
 		b.WriteString(rd.WinnerName)
 		b.WriteString(" showed up most. ")
 		b.WriteString(rd.WinnerName)
-		b.WriteString(", I just wrote you privately for the ")
-		b.WriteString(naira)
-		b.WriteString(" airtime.\n\nEveryone else: ")
+		if reached {
+			b.WriteString(", I wrote you privately for the ")
+			b.WriteString(naira)
+			b.WriteString(" airtime.")
+		} else {
+			b.WriteString(", open a private chat with me and say hello so I can send the ")
+			b.WriteString(naira)
+			b.WriteString(" airtime.")
+		}
+		b.WriteString("\n\nEveryone else: ")
 		b.WriteString(naira)
 		b.WriteString(" is still on tomorrow. ")
 		b.WriteString(how)
@@ -145,7 +152,7 @@ Do not invent an airtime amount, a winner, a URL, or a fourth way to earn. Do no
 	return base + "This message is a check-in only — no airtime, no naira, no winner. Output exactly:\nOPENER:\n(the message)"
 }
 
-func morningHostUser(_ *Server, rd RewardDay, has bool, hook, beat string) string {
+func morningHostUser(_ *Server, rd RewardDay, has bool, hook, beat string, reached bool) string {
 	naira := morningNaira(rd)
 	weekday := time.Now().In(lagosLocation()).Weekday().String()
 	var b strings.Builder
@@ -171,7 +178,13 @@ func morningHostUser(_ *Server, rd RewardDay, has bool, hook, beat string) strin
 	if has {
 		b.WriteString("- Winner: ")
 		b.WriteString(rd.WinnerName)
-		b.WriteString(" showed up most yesterday. You already wrote them privately about the airtime. Tell everyone else ")
+		b.WriteString(" showed up most yesterday. ")
+		if reached {
+			b.WriteString("You already wrote them privately. Say that once. Do not ask them to open a chat or to message you.\n")
+		} else {
+			b.WriteString("The private note did not go through. Do not say you already wrote them. In this same message, ask them to open a private chat with you and say hello so you can send the airtime.\n")
+		}
+		b.WriteString("Tell everyone else ")
 		b.WriteString(naira)
 		b.WriteString(" is still on tomorrow.\n")
 	} else {
@@ -242,6 +255,19 @@ func morningAirtimeOK(s string, rd RewardDay, has bool) bool {
 		return false
 	}
 	return true
+}
+
+func airtimeReachOK(s string, has, reached bool) bool {
+	if !has {
+		return true
+	}
+	low := strings.ToLower(s)
+	claims := strings.Contains(low, "wrote you") || strings.Contains(low, "written you") || strings.Contains(low, "privately")
+	asks := strings.Contains(low, "open a private") || strings.Contains(low, "say hello")
+	if reached {
+		return claims && !asks
+	}
+	return !claims
 }
 
 func studentFacingMorningOK(s string) bool {

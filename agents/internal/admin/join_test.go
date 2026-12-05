@@ -46,6 +46,16 @@ func TestDailyGroupTextNamesWinnerWithoutVendor(t *testing.T) {
 	if !strings.Contains(got, "Ada") || !strings.Contains(got, "₦500") || !strings.Contains(got, "/invite") {
 		t.Fatal(got)
 	}
+	if strings.Contains(got, "wrote you") {
+		t.Fatal(got)
+	}
+	if !strings.Contains(got, "open a private chat") {
+		t.Fatal(got)
+	}
+	landed := morningFallbackAirtime(s, RewardDay{WinnerName: "Ada", Amount: 500}, true, true)
+	if !strings.Contains(landed, "wrote you privately") || strings.Contains(landed, "open a private chat") {
+		t.Fatal(landed)
+	}
 	low := strings.ToLower(got)
 	for _, bad := range []string{"clubkonnect", "n8n", "worker", "desk"} {
 		if strings.Contains(low, bad) {
@@ -92,12 +102,12 @@ func TestMorningHookRotates(t *testing.T) {
 
 func TestDailyGroupPostsUsesLLMWhenFactsHold(t *testing.T) {
 	s := &Server{guide: stubMorningLLM{text: "AIRTIME:\nAda took yesterday's ₦500. Ask a lesson question, talk in class, or type /invite. Share https://lms.themobileprof.com/join\n"}}
-	p := s.dailyGroupPosts(nil, RewardDay{WinnerName: "Ada", Amount: 500, Day: time.Date(2026, 11, 17, 0, 0, 0, 0, lagosLocation())}, true, "airtime")
+	p := s.dailyGroupPosts(nil, RewardDay{WinnerName: "Ada", Amount: 500, Day: time.Date(2026, 11, 17, 0, 0, 0, 0, lagosLocation())}, true, "airtime", false)
 	if !p.FromLLM || !strings.Contains(p.Airtime, "Ada") || !strings.Contains(p.Airtime, "/invite") {
 		t.Fatalf("%+v", p)
 	}
 	s.guide = stubMorningLLM{text: "OPENER:\nMorning people — which lesson are you on?\n"}
-	c := s.dailyGroupPosts(nil, RewardDay{Day: time.Date(2026, 11, 17, 0, 0, 0, 0, lagosLocation())}, false, "checkin")
+	c := s.dailyGroupPosts(nil, RewardDay{Day: time.Date(2026, 11, 17, 0, 0, 0, 0, lagosLocation())}, false, "checkin", false)
 	if !c.FromLLM || !strings.Contains(c.Opener, "lesson") {
 		t.Fatalf("%+v", c)
 	}
@@ -105,7 +115,7 @@ func TestDailyGroupPostsUsesLLMWhenFactsHold(t *testing.T) {
 
 func TestDailyGroupPostsFallsBackWhenLLMDropsFacts(t *testing.T) {
 	s := &Server{guide: stubMorningLLM{text: "Come collect airtime from the worker desk, n8n will score you."}}
-	p := s.dailyGroupPosts(nil, RewardDay{Amount: 500}, false, "airtime")
+	p := s.dailyGroupPosts(nil, RewardDay{Amount: 500}, false, "airtime", false)
 	if p.FromLLM || !strings.Contains(p.Airtime, "₦500") || !strings.Contains(p.Airtime, "/invite") {
 		t.Fatalf("%+v", p)
 	}

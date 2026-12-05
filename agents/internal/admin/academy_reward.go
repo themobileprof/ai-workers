@@ -313,13 +313,6 @@ func (s *Server) pickDailyWinner(ctx context.Context, yesterday, now time.Time) 
 func (s *Server) announceDailyGroup(ctx context.Context, rd RewardDay, has bool, groups []string, beat string) map[string]any {
 	beat = dailyEngageBeat(beat)
 	out := map[string]any{"ok": true, "beat": beat, "day": rd.Day.In(lagosLocation()).Format("2006-01-02"), "winner": rd.WinnerName, "stage": rd.Stage}
-	posts := s.dailyGroupPosts(ctx, rd, has, beat)
-	out["hook"] = posts.Hook
-	out["llm"] = posts.FromLLM
-	text := posts.Opener
-	if beat == "airtime" {
-		text = posts.Airtime
-	}
 	if len(groups) == 0 {
 		out["ok"] = false
 		out["error"] = "no Telegram class on the mandate"
@@ -329,6 +322,22 @@ func (s *Server) announceDailyGroup(ctx context.Context, rd RewardDay, has bool,
 		out["ok"] = false
 		out["error"] = "academy telegram is not configured"
 		return out
+	}
+	reached := false
+	if beat == "airtime" && has {
+		if err := s.acadBot.Send(ctx, rd.WinnerID, s.askRewardPhone(rd)); err != nil {
+			log.Printf("academy daily dm: %v", err)
+		} else {
+			reached = true
+		}
+	}
+	posts := s.dailyGroupPosts(ctx, rd, has, beat, reached)
+	out["hook"] = posts.Hook
+	out["llm"] = posts.FromLLM
+	out["private_note"] = reached
+	text := posts.Opener
+	if beat == "airtime" {
+		text = posts.Airtime
 	}
 	if strings.TrimSpace(text) == "" {
 		out["ok"] = false
@@ -347,13 +356,6 @@ func (s *Server) announceDailyGroup(ctx context.Context, rd RewardDay, has bool,
 	} else {
 		if err := s.store.MarkRewardAnnounced(ctx, rd.Day); err != nil {
 			log.Printf("academy daily announced: %v", err)
-		}
-		if has {
-			dm := s.askRewardPhone(rd)
-			if err := s.acadBot.Send(ctx, rd.WinnerID, dm); err != nil {
-				log.Printf("academy daily dm: %v", err)
-				_ = s.academySend(ctx, groups[0], rd.WinnerName+", open a private chat with me and send a hello so I can send the airtime.")
-			}
 		}
 	}
 	out["posted"] = true
