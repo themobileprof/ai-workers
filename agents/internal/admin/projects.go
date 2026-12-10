@@ -12,12 +12,13 @@ import (
 	"github.com/samuel/ai-workers/agents/internal/journeys"
 )
 
-// Project is one incubated bet under TheMobileProf Technologies.
-// It is not a second CAC company. Books, Legal, and parent workers stay on TMP.
+// Project is one venture under a company desk (TMP or IGetBelle Technologies).
+// While incubating it is a bet; after graduation it can be the sole startup on its company.
 type Project struct {
 	ID          int64
 	Name        string
 	Slug        string
+	CompanySlug string
 	OneLiner    string
 	Stage       string
 	URL         string
@@ -175,6 +176,7 @@ ALTER TABLE projects ADD COLUMN IF NOT EXISTS git_repo TEXT NOT NULL DEFAULT '';
 ALTER TABLE projects ADD COLUMN IF NOT EXISTS funnel_steps TEXT NOT NULL DEFAULT '';
 ALTER TABLE projects ADD COLUMN IF NOT EXISTS ads_mode TEXT NOT NULL DEFAULT 'discovery';
 ALTER TABLE projects ADD COLUMN IF NOT EXISTS ads_segments TEXT NOT NULL DEFAULT '';
+ALTER TABLE projects ADD COLUMN IF NOT EXISTS company_slug TEXT NOT NULL DEFAULT 'tmp';
 `)
 	return err
 }
@@ -182,42 +184,50 @@ ALTER TABLE projects ADD COLUMN IF NOT EXISTS ads_segments TEXT NOT NULL DEFAULT
 func defaultProjects() []Project {
 	out := []Project{
 		{
-			Name:     "MomLaunchpad",
-			Slug:     "momlaunchpad",
-			URL:      "https://momlaunchpad.com",
-			OneLiner: "Expectant parents subscribe for pregnancy chat, community, and a week-by-week calendar on their phone.",
-			Notes:    "Live site + Android early access. Plans live in the MomLaunchpad admin. Fundable when subscriptions actually pay.",
+			Name:        "MomLaunchpad",
+			Slug:        "momlaunchpad",
+			CompanySlug: companyIGetBelle,
+			URL:         "https://momlaunchpad.com",
+			OneLiner:    "Expectant parents subscribe for pregnancy chat, community, and a week-by-week calendar on their phone.",
+			Notes:       "Live site + Android early access. Under IGetBelle Technologies. Fundable when subscriptions actually pay.",
 		},
 		{
-			Name:     "TheMobileProf Academy",
-			Slug:     "academy",
-			URL:      "https://lms.themobileprof.com",
-			OneLiner: "Learners pay for micro, mini, and professional tech courses they can finish on a phone.",
-			Notes:    "The going training property. Bump to fundable when current paid enrollments are the proof, not the catalog.",
+			Name:        "TheMobileProf Academy",
+			Slug:        "academy",
+			CompanySlug: companyTMP,
+			URL:         "https://lms.themobileprof.com",
+			OneLiner:    "Learners pay for micro, mini, and professional tech courses they can finish on a phone.",
+			Notes:       "The going training property. Bump to fundable when current paid enrollments are the proof, not the catalog.",
 		},
 		{
-			Name:     "Finchest AI",
-			Slug:     "finchest",
-			URL:      "https://finchest.themobileprof.com",
-			OneLiner: "Nigerian investors, invited by an advisor, fund a private Anchor / Buffer / Spear portfolio.",
-			Notes:    "Invitation-only. Not a public checkout. Fundable when real money sits in the book.",
+			Name:        "Finchest AI",
+			Slug:        "finchest",
+			CompanySlug: companyTMP,
+			URL:         "https://finchest.themobileprof.com",
+			OneLiner:    "Nigerian investors, invited by an advisor, fund a private Anchor / Buffer / Spear portfolio.",
+			Notes:       "Invitation-only. Not a public checkout. Fundable when real money sits in the book.",
 		},
 		{
-			Name:     "HomeGauge",
-			Slug:     "homegauge",
-			URL:      "https://themobileprof.com/mortgage",
-			OneLiner: "Salaried Nigerian homebuyers get mortgage eligibility and paperwork help — HomeGauge is not the lender.",
-			Notes:    "Live eligibility + calculator. Who pays (buyer, advisor, or lender) is still the hypothesis.",
+			Name:        "HomeGauge",
+			Slug:        "homegauge",
+			CompanySlug: companyTMP,
+			URL:         "https://themobileprof.com/mortgage",
+			OneLiner:    "Salaried Nigerian homebuyers get mortgage eligibility and paperwork help — HomeGauge is not the lender.",
+			Notes:       "Live eligibility + calculator. Who pays (buyer, advisor, or lender) is still the hypothesis.",
 		},
 		{
-			Name:     "Mechazone",
-			Slug:     "mechazone",
-			URL:      "",
-			OneLiner: "Independent workshops pay for a VIN-indexed diagnostic ledger on the OpenPort kit already on the bay.",
-			Notes:    "Repo sites/mechazone. Shops request registration; no self-signup. Specimen for /validate until a public URL exists.",
+			Name:        "Mechazone",
+			Slug:        "mechazone",
+			CompanySlug: companyTMP,
+			URL:         "",
+			OneLiner:    "Independent workshops pay for a VIN-indexed diagnostic ledger on the OpenPort kit already on the bay.",
+			Notes:       "Repo sites/mechazone. Shops request registration; no self-signup. Specimen for /validate until a public URL exists.",
 		},
 	}
 	for i := range out {
+		if out[i].CompanySlug == "" {
+			out[i].CompanySlug = defaultCompanyForProject(out[i].Slug)
+		}
 		out[i].Journey, out[i].Gate = journeys.SeedPlacement(out[i].Slug)
 		if g, ok := journeys.LookupGate(out[i].Journey, out[i].Gate); ok {
 			out[i].Stage = g.Stage
@@ -226,13 +236,29 @@ func defaultProjects() []Project {
 	return out
 }
 
+const projectSelectCols = `
+id, name, slug, one_liner, stage, url, notes, journey, gate, proposal, created_at, updated_at,
+COALESCE(hypothesis, ''), COALESCE(mission, ''), COALESCE(to_char(mission_due, 'YYYY-MM-DD'), ''), COALESCE(burn_ngn, ''),
+COALESCE(git_repo, ''), COALESCE(funnel_steps, ''),
+COALESCE(NULLIF(ads_mode, ''), 'discovery'), COALESCE(ads_segments, ''),
+COALESCE(NULLIF(company_slug, ''), 'tmp')
+`
+
 func (s *Store) ListProjects(ctx context.Context) ([]Project, error) {
-	rows, err := s.pool.Query(ctx, `
-SELECT id, name, slug, one_liner, stage, url, notes, journey, gate, proposal, created_at, updated_at,
-       COALESCE(hypothesis, ''), COALESCE(mission, ''), COALESCE(to_char(mission_due, 'YYYY-MM-DD'), ''), COALESCE(burn_ngn, ''),
-       COALESCE(git_repo, ''), COALESCE(funnel_steps, ''),
-       COALESCE(NULLIF(ads_mode, ''), 'discovery'), COALESCE(ads_segments, '')
-FROM projects ORDER BY
+	return s.listProjectsWhere(ctx, "", nil)
+}
+
+func (s *Store) ListProjectsForCompany(ctx context.Context, companySlug string) ([]Project, error) {
+	companySlug = normalizeSlug(companySlug)
+	if !knownCompany(companySlug) {
+		companySlug = companyTMP
+	}
+	return s.listProjectsWhere(ctx, `WHERE company_slug = $1`, []any{companySlug})
+}
+
+func (s *Store) listProjectsWhere(ctx context.Context, where string, args []any) ([]Project, error) {
+	q := `SELECT ` + projectSelectCols + ` FROM projects ` + where + `
+ORDER BY
   CASE stage
     WHEN 'selling' THEN 0
     WHEN 'testing' THEN 1
@@ -240,8 +266,8 @@ FROM projects ORDER BY
     WHEN 'fundable' THEN 3
     WHEN 'parked' THEN 4
     ELSE 5
-  END, name
-`)
+  END, name`
+	rows, err := s.pool.Query(ctx, q, args...)
 	if err != nil {
 		return nil, err
 	}
@@ -270,13 +296,7 @@ FROM projects ORDER BY
 }
 
 func (s *Store) GetProject(ctx context.Context, id int64) (Project, error) {
-	row := s.pool.QueryRow(ctx, `
-SELECT id, name, slug, one_liner, stage, url, notes, journey, gate, proposal, created_at, updated_at,
-       COALESCE(hypothesis, ''), COALESCE(mission, ''), COALESCE(to_char(mission_due, 'YYYY-MM-DD'), ''), COALESCE(burn_ngn, ''),
-       COALESCE(git_repo, ''), COALESCE(funnel_steps, ''),
-       COALESCE(NULLIF(ads_mode, ''), 'discovery'), COALESCE(ads_segments, '')
-FROM projects WHERE id = $1
-`, id)
+	row := s.pool.QueryRow(ctx, `SELECT `+projectSelectCols+` FROM projects WHERE id = $1`, id)
 	p, err := scanProject(row)
 	if err != nil {
 		return Project{}, err
@@ -294,13 +314,7 @@ func (s *Store) GetProjectBySlug(ctx context.Context, slug string) (Project, err
 	if slug == "" {
 		return Project{}, errors.New("slug is required")
 	}
-	row := s.pool.QueryRow(ctx, `
-SELECT id, name, slug, one_liner, stage, url, notes, journey, gate, proposal, created_at, updated_at,
-       COALESCE(hypothesis, ''), COALESCE(mission, ''), COALESCE(to_char(mission_due, 'YYYY-MM-DD'), ''), COALESCE(burn_ngn, ''),
-       COALESCE(git_repo, ''), COALESCE(funnel_steps, ''),
-       COALESCE(NULLIF(ads_mode, ''), 'discovery'), COALESCE(ads_segments, '')
-FROM projects WHERE slug = $1
-`, slug)
+	row := s.pool.QueryRow(ctx, `SELECT `+projectSelectCols+` FROM projects WHERE slug = $1`, slug)
 	p, err := scanProject(row)
 	if err != nil {
 		return Project{}, err
@@ -321,11 +335,14 @@ func scanProject(row projectScanner) (Project, error) {
 	var p Project
 	var raw []byte
 	err := row.Scan(&p.ID, &p.Name, &p.Slug, &p.OneLiner, &p.Stage, &p.URL, &p.Notes, &p.Journey, &p.Gate, &raw, &p.CreatedAt, &p.UpdatedAt,
-		&p.Hypothesis, &p.Mission, &p.MissionDue, &p.BurnNGN, &p.GitRepo, &p.FunnelSteps, &p.AdsMode, &p.AdsSegments)
+		&p.Hypothesis, &p.Mission, &p.MissionDue, &p.BurnNGN, &p.GitRepo, &p.FunnelSteps, &p.AdsMode, &p.AdsSegments, &p.CompanySlug)
 	if err != nil {
 		return Project{}, err
 	}
 	p.AdsMode = growth.NormalizeAdsMode(p.AdsMode)
+	if p.CompanySlug == "" {
+		p.CompanySlug = defaultCompanyForProject(p.Slug)
+	}
 	p.Proposal = decodeProposal(raw)
 	return p, nil
 }
@@ -341,17 +358,21 @@ func decodeProposal(raw []byte) *Proposal {
 	return &p
 }
 
-func (s *Store) CreateProject(ctx context.Context, name, slug, oneLiner, stage, notes, url, journey, gate string) (Project, error) {
+func (s *Store) CreateProject(ctx context.Context, name, slug, oneLiner, stage, notes, url, journey, gate, companySlug string) (Project, error) {
 	p, err := cleanProject(name, slug, oneLiner, stage, notes, url, journey, gate)
 	if err != nil {
 		return Project{}, err
 	}
+	companySlug = normalizeSlug(companySlug)
+	if !knownCompany(companySlug) {
+		companySlug = defaultCompanyForProject(p.Slug)
+	}
 	var id int64
 	err = s.pool.QueryRow(ctx, `
-INSERT INTO projects (name, slug, one_liner, stage, notes, url, journey, gate)
-VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+INSERT INTO projects (name, slug, one_liner, stage, notes, url, journey, gate, company_slug)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
 RETURNING id
-`, p.Name, p.Slug, p.OneLiner, p.Stage, p.Notes, p.URL, p.Journey, p.Gate).Scan(&id)
+`, p.Name, p.Slug, p.OneLiner, p.Stage, p.Notes, p.URL, p.Journey, p.Gate, companySlug).Scan(&id)
 	if err != nil {
 		return Project{}, friendlyDBErr(err)
 	}
@@ -529,13 +550,21 @@ func (s *Store) seedProject(ctx context.Context, p Project) error {
 	if err != nil {
 		return err
 	}
+	co := p.CompanySlug
+	if !knownCompany(co) {
+		co = defaultCompanyForProject(clean.Slug)
+	}
 	_, err = s.pool.Exec(ctx, `
-INSERT INTO projects (name, slug, one_liner, stage, notes, url, journey, gate)
-VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+INSERT INTO projects (name, slug, one_liner, stage, notes, url, journey, gate, company_slug)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
 ON CONFLICT (slug) DO UPDATE SET
   journey = CASE WHEN projects.journey = '' THEN EXCLUDED.journey ELSE projects.journey END,
-  gate = CASE WHEN projects.gate = '' THEN EXCLUDED.gate ELSE projects.gate END
-`, clean.Name, clean.Slug, clean.OneLiner, clean.Stage, clean.Notes, clean.URL, clean.Journey, clean.Gate)
+  gate = CASE WHEN projects.gate = '' THEN EXCLUDED.gate ELSE projects.gate END,
+  company_slug = CASE
+    WHEN EXCLUDED.company_slug <> '' AND EXCLUDED.company_slug <> 'tmp' THEN EXCLUDED.company_slug
+    ELSE projects.company_slug
+  END
+`, clean.Name, clean.Slug, clean.OneLiner, clean.Stage, clean.Notes, clean.URL, clean.Journey, clean.Gate, co)
 	return err
 }
 

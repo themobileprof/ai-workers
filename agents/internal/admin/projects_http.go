@@ -36,50 +36,17 @@ func splitPlacement(s string) (string, string) {
 	return strings.TrimSpace(j), strings.TrimSpace(g)
 }
 
-func (s *Server) home(w http.ResponseWriter, r *http.Request) {
-	u := s.requireAdmin(w, r)
-	if u == nil {
-		return
-	}
-	if !canOffice(u) {
-		http.Redirect(w, r, afterLoginPath(*u), http.StatusSeeOther)
-		return
-	}
-	users, _ := s.store.ListUsers(r.Context())
-	allow, _ := s.store.WhatsAppAccounts(r.Context())
-	settings, _ := s.store.Settings(r.Context())
-	projects, _ := s.store.ListProjects(r.Context())
-	events, _ := s.store.ListProjectEvents(r.Context(), 0, true)
-	attachNextEvents(projects, events)
-	items, _ := s.store.ListWorkItems(r.Context(), 0, 0)
-	filings, _ := s.store.ListFileFilings(r.Context(), 0, "")
-	jobs, _ := s.store.ListDeskJobs(r.Context(), "", 40)
-	grants, _ := s.store.ListGrants(r.Context())
-	data := pageData{
-		Title:        "Board",
-		Nav:          "home",
-		User:         u,
-		Users:        users,
-		Allowlist:    allow,
-		UserCount:    len(users),
-		SettingCount: len(settings),
-		Projects:     projects,
-		Events:       events,
-		Rollup:       buildRollup(projects, items, filings, jobs, grants),
-	}
-	data.Rollup.Contacts = s.store.CountOpenCRM(r.Context())
-	s.render(w, "home", data)
-}
-
 func (s *Server) projectsGET(w http.ResponseWriter, r *http.Request) {
 	u := s.requireAdmin(w, r)
 	if u == nil {
 		return
 	}
-	projects, err := s.store.ListProjects(r.Context())
+	company := companyBySlug(readCompanySlug(r))
+	projects, err := s.store.ListProjectsForCompany(r.Context(), company.Slug)
 	events, _ := s.store.ListProjectEvents(r.Context(), 0, true)
 	attachNextEvents(projects, events)
-	data := pageData{Title: "Projects", Nav: "projects", User: u, Projects: projects, Stages: projectStages(), Journeys: journeys.All(), Events: events}
+	events = filterEventsForProjects(events, projects)
+	data := pageData{Title: "Projects", Nav: "projects", User: u, Projects: projects, Stages: projectStages(), Journeys: journeys.All(), Events: events, Company: &company}
 	if err != nil {
 		data.Error = err.Error()
 	}
@@ -152,7 +119,7 @@ func (s *Server) projectsPOST(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	j, g := splitPlacement(r.FormValue("placement"))
-	p, err := s.store.CreateProject(r.Context(), r.FormValue("name"), r.FormValue("slug"), r.FormValue("one_liner"), r.FormValue("stage"), r.FormValue("notes"), r.FormValue("url"), j, g)
+	p, err := s.store.CreateProject(r.Context(), r.FormValue("name"), r.FormValue("slug"), r.FormValue("one_liner"), r.FormValue("stage"), r.FormValue("notes"), r.FormValue("url"), j, g, readCompanySlug(r))
 	if err != nil {
 		s.render(w, "projects", pageData{
 			Title:    "Add project",

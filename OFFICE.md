@@ -47,7 +47,7 @@ Workers never:
 | Seat | What they do |
 | --- | --- |
 | Owner | Runs the office. Adds people. Sees every bet. Clicks Accept. |
-| BDM (business desk) | Same Board. Accepts on bets. Cannot add people. |
+| BDM (business desk) | Same Today queue. Accepts on bets. Cannot add people. |
 | Project face | Seated **cofounder** on one bet. Public face of that bet. Not a director of TheMobileProf. |
 | Field week | Seated **assistant**. Goes to a place, brings **named people** back. Often has no login. |
 | Handler | Ticked on a worker desk. Ask → chat → Accept. |
@@ -62,9 +62,11 @@ Customer development is a **human** on Face with this week’s line (“three Ik
 
 These are the website, not extra agents:
 
-- **Board** — owner/BDM. Cards, Coming up dates, proposal waiting, rollup (tasks, files, grants, spend).
-- **Projects** — bets. Each card shows one next action. Open it and do that step. Card holds hypothesis, this week’s mission, and a monthly NGN figure you paste.
+- **Today** — owner/BDM home. A ranked queue of decide stamps, dates, CRM due, open tasks, stale ventures, and named feature asks for the company you switched to (TMP or IGetBelle). Companion chat mirrors ops Telegram; chat still never Accepts.
+- **Company switch** — TMP and IGetBelle Technologies share the same desk language. Ventures and feature asks filter to the company you selected.
+- **Projects** — ventures under the active company. Each card shows one next action. Open it and do that step. Card holds hypothesis, this week’s mission, and a monthly NGN figure you paste.
 - **People** — roster, hours/week, desk ticks, Telegram id (ops bot).
+- **Tools** — Projects, Delivery, CRM, Files, Grants, Defaults, and worker desks live under one menu so Today stays short.
 - **Delivery** — week board across bets (this is PM, not DevOps). Extra work sits on Backlog. Plans write after a delay unless you Turn away.
 - **Defaults** — one form per vendor tab (Company, Zoho, Paystack, Drive). Secrets stay in `.env` / n8n.
 - **Files** — data room. Catalog match files itself; unsure stays proposed.
@@ -204,8 +206,8 @@ Do not tell the owner to:
 
 ## 9. How a week actually runs
 
-1. Owner/BDM opens Board. If a card says proposal waiting → Decide → Accept or Reject.
-2. Open the bet. Do the one next action on Now.
+1. Owner/BDM opens Today for the company they are running. If a card says Decide → Accept or Reject on that stamp.
+2. Open the venture. Do the one next action on Now.
 3. If the gate needs the street: write this week’s line, seat an assistant, they bring names.
 4. Optional: `/validate` analyse that evidence. Still a proposal. Human Accepts the stage.
 5. Delivery: Done on today’s tasks, or Ask plan then Accept. Fathom notes file a proposed plan the same way — Accept on Job chat. Calendar titles should name the bet slug. Do not chase this on customer WhatsApp. `/pm` on ops Telegram still pastes notes by hand.

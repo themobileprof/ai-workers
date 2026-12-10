@@ -1,6 +1,6 @@
 # How you run this office
 
-This is the operator manual for the company desk at [workers.themobileprof.com](https://workers.themobileprof.com/admin/). The legal entity is **TheMobileProf Technologies** in Lagos. Academy, HomeGauge, Mechazone, and the others are incubated **bets** (projects) under that one company, not separate CAC entities.
+This is the operator manual for the company desk at [workers.themobileprof.com](https://workers.themobileprof.com/admin/). The desk switches between two offices: **TheMobileProf Technologies** (Academy, HomeGauge, Mechazone, Finchest, and other TMP bets) and **IGetBelle Technologies** (MomLaunchpad and IGetBelle ventures). Each company gets the same worker surface; Books and letterhead stay company-scoped as you graduate bets.
 
 When you are signed in, the same manual lives at **Docs → How you run this office** (`/admin/docs/howto`). Seat sheets (owner, BDM, project face, field week, handler) stay under **How you fit**. JSON specimens for people who run a worker sit on each desk sheet. Vendor ids and secrets are listed in [`TOOLS.md`](TOOLS.md). Channel bots, n8n workflow ids, and webhook notes are in [`CHANNEL_SETUP.md`](CHANNEL_SETUP.md).
 
@@ -14,7 +14,7 @@ Staff and customers reach this office through four doors. Do not mix them.
 
 | Door | Who uses it | What it is for |
 | --- | --- | --- |
-| **Desk** at `/admin/` | Anyone with a People login | This is where you Accept jobs, Place ads, edit project Cards, and amend Defaults. The brass **Help?** button at the bottom right fills the same form as the page you are on; it never Accepts. |
+| **Desk** at `/admin/` | Anyone with a People login | Home is **Today**: a ranked queue plus companion chat for the company you switched to. Accept jobs, Place ads, edit project Cards, and amend Defaults under **Tools**. The brass **Help?** button at the bottom right fills the same form as the page you are on; it never Accepts. |
 | **Ops Telegram** | Staff whose People card has a `telegram_id` | Prefixes such as `/growth`, `/accounts`, and `/file` run only if that desk is ticked on your card. Plain 1:1 text is the office conductor: it keeps the bet you named sticky, picks **one** desk, and when an ask spans desks it lists the order and runs only the first. Accept, Place ads, mark ads mature, Decide stage, People, and Defaults get a desk deep link — chat never stamps. Missing capabilities get a gap reply and a guide note. `/approve`, `/kill`, and `/stop` apply only to the pending **info@** draft; `/stop` also cancels a delayed Delivery plan. |
 | **Customer WhatsApp** | Anyone who messages the Business number | A 1:1 chat is sales. Anyone can DM; there is no number allowlist. The front desk answers questions about every public product from the project Cards. Once they name a product, later messages stay on that product until they name another. When the message includes a phone, the desk files that person on Office → CRM. This number refuses office prefixes and cannot join a class or project group. Customers hear product or offer, not bet. |
 | **Academy Telegram** | Students in a mandated class room | Community is the host. Do not add the ops bot to a student group. |
@@ -62,7 +62,7 @@ Every bet uses the same base kit. Open the project. The page shows one next acti
 1. **Card** holds who pays, the one-liner, this week’s mission, the public URL, an optional GitHub repo, the Funnel line copied from `TRAFFIC.md`, ads spend (discovery or mature), and winning Search segments.
 2. **Face** seats a cofounder as the public face of the bet and, when needed, an assistant for field week.
 3. **Decide** is where you Ask placement, then Accept, Amend, or Reject. That click writes the stage. Chat never stamps GO, PIVOT, or KILL.
-4. **Dates** holds a campus week, a field week, or a launch until you mark it Delivered. Board shows those rows as Coming up.
+4. **Dates** holds a campus week, a field week, or a launch until you mark it Delivered. Today surfaces those rows on the queue.
 5. **Work** is one Delivery task. The project’s stage caps how many tasks may be open (idea 1, testing 3, selling 5, fundable 4). Extra items sit on Backlog.
 
 Legal drafts, Files, onsite SEO in Cursor, a pitch deck, and Search ads come after that kit, when the bet needs them.
@@ -186,7 +186,7 @@ Saving one Defaults tab does not wipe the others. Use **Amend this group** on th
 
 | If you want to… | Open |
 | --- | --- |
-| See every bet | Board (owner and BDM) |
+| See every venture for this company | Today and Projects (owner and BDM) |
 | Read who pays and this week’s line | The project **Card** |
 | Change the stage | Project → **Decide** → Accept |
 | Draft an NDA | Project → Legal, or ops `/legal` |

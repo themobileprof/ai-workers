@@ -149,7 +149,7 @@ func TestTemplatesIncludeProjects(t *testing.T) {
 		data pageData
 		want string
 	}{
-		{"home", "home", pageData{Title: "Board", Nav: "home", User: user, Projects: []Project{p}, UserCount: 2}, "Apex Clerk"},
+		{"home", "home", pageData{Title: "Today", Nav: "home", User: user, Projects: []Project{p}, UserCount: 2, TodayCards: []TodayCard{{ID: "x", Title: "Apex Clerk", Href: "/admin/projects/7", Stamp: "Decide"}}, CanOffice: true}, "Apex Clerk"},
 		{"list", "projects", pageData{Title: "Projects", Nav: "projects", User: user, Projects: []Project{p}, Stages: projectStages()}, "A placement is waiting"},
 		{"new", "projects", pageData{Title: "Add", Nav: "projects", User: user, Adding: true, Stages: projectStages(), Journeys: journeys.All()}, "consumer_subscription"},
 		{"edit", "projects", pageData{Title: "Amend", Nav: "projects", User: user, Project: &p, Roster: []User{*user}, Stages: projectStages(), Seats: projectSeats(), Journeys: journeys.All(), CanPlace: true, RunSteps: projectRun(runInput{Project: p}), RunLeft: 4}, "What is already done"},
@@ -275,11 +275,12 @@ func TestBoardHasThreeTabs(t *testing.T) {
 		Status:   "planned",
 	}
 	var coming strings.Builder
-	if err := srv.pages["home"].ExecuteTemplate(&coming, "layout.html", pageData{Title: "Board", Nav: "home", User: user, Projects: []Project{p}, Events: []ProjectEvent{ev}}); err != nil {
+	card := TodayCard{ID: "event-1", Kind: "due", Title: "UNILAG", Detail: "Apex Clerk · training", Href: "/admin/projects/7?tab=dates", Stamp: "Training"}
+	if err := srv.pages["home"].ExecuteTemplate(&coming, "layout.html", pageData{Title: "Today", Nav: "home", User: user, Projects: []Project{p}, TodayCards: []TodayCard{card}, CanOffice: true}); err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(coming.String(), "Coming up") || !strings.Contains(coming.String(), "UNILAG") {
-		t.Fatal("board must list coming dates")
+	if !strings.Contains(coming.String(), "today-card") || !strings.Contains(coming.String(), "UNILAG") {
+		t.Fatal("today must list due cards")
 	}
 	var projBuf strings.Builder
 	if err := srv.pages["projects"].ExecuteTemplate(&projBuf, "layout.html", pageData{Title: "Amend", Nav: "projects", User: user, Project: &p, Stages: projectStages(), Seats: projectSeats(), Journeys: journeys.All(), EventKinds: eventKinds(), Events: []ProjectEvent{ev}}); err != nil {

@@ -1,70 +1,120 @@
 {{define "content"}}
-<aside class="now" aria-label="What to do">
+<section class="today-hero">
   <div>
-    <p class="do">Board · do this now</p>
-    <h2>Check each card</h2>
-    <ol class="recipe">
-      <li>If a card says <strong>Proposal waiting</strong>, open it → <strong>Decide</strong> → <strong>Accept</strong> (your yes) or <strong>Reject</strong>.</li>
-      <li>If <strong>Coming up</strong> lists a date, open it → add the work → click <strong>Delivered</strong> when it happened.</li>
-      <li>If a card has no person or no this-week line, open it and do the step on Now.</li>
-      <li>Job chat, Files, SEO packs, Grants, and CRM in the strip below write themselves after a delay or a catalog match — Turn away if they are wrong.</li>
-    </ol>
+    <p class="kicker">{{if .Company}}{{.Company.LegalName}}{{else}}Desk{{end}}</p>
+    <h2>Today</h2>
+    <p class="lede">{{if .TodayRanked}}Ranked from your open stamps, dates, and recent ops.{{else}}Stamps first, then dates and open loops. Chat never Accepts.{{end}}</p>
   </div>
-  <a class="ghost fill now-go" href="/admin/projects">Open Projects</a>
-</aside>
+  <p class="pulse today-pulse">
+    <span><strong>{{len .TodayCards}}</strong> on the queue</span>
+    {{if .Rollup.JobsWait}}<span><strong>{{.Rollup.JobsWait}}</strong> jobs waiting</span>{{end}}
+    {{if .Rollup.OpenTasks}}<span><strong>{{.Rollup.OpenTasks}}</strong> open tasks</span>{{end}}
+    {{if .Rollup.Contacts}}<span><strong>{{.Rollup.Contacts}}</strong> CRM open</span>{{end}}
+  </p>
+</section>
 
-<p class="pulse">
-  <span><strong>{{.Rollup.OpenTasks}}</strong> open tasks{{if .Rollup.Queued}} · {{.Rollup.Queued}} held{{end}}</span>
-  {{if .Rollup.JobsWait}}<span><a class="quiet" href="/admin/desks/delivery"><strong>{{.Rollup.JobsWait}}</strong> jobs waiting</a></span>{{end}}
-  {{if .Rollup.FilesOdd}}<span><a class="quiet" href="/admin/files"><strong>{{.Rollup.FilesOdd}}</strong> files to check</a></span>{{end}}
-  {{if .Rollup.FilesGo}}<span><a class="quiet" href="/admin/files"><strong>{{.Rollup.FilesGo}}</strong> files placing</a></span>{{end}}
-  {{if .Rollup.Grants}}<span><a class="quiet" href="/admin/grants"><strong>{{.Rollup.Grants}}</strong> grants</a></span>{{end}}
-  {{if .Rollup.Contacts}}<span><a class="quiet" href="/admin/crm"><strong>{{.Rollup.Contacts}}</strong> CRM</a></span>{{end}}
-  {{if .Rollup.Burn}}<span>Spend: {{.Rollup.Burn}}</span>{{end}}
-</p>
+<div class="today-grid">
+  <section class="today-queue" aria-label="Today queue">
+    {{if .TodayCards}}
+    <ol class="today-cards">
+      {{range .TodayCards}}
+      <li class="today-card kind-{{.Kind}}">
+        <div class="today-card-main">
+          <p class="kicker">{{.Stamp}}{{if .Desk}} · {{.Desk}}{{end}}</p>
+          <h3><a href="{{.Href}}">{{.Title}}</a></h3>
+          {{if .Detail}}<p class="who">{{.Detail}}</p>{{end}}
+        </div>
+        <div class="today-card-actions">
+          {{if .AcceptHref}}
+          <form method="post" action="{{.AcceptHref}}">
+            <button type="submit">Accept</button>
+          </form>
+          {{end}}
+          <a class="ghost" href="{{.Href}}">Open</a>
+        </div>
+      </li>
+      {{end}}
+    </ol>
+    {{else}}
+    <p class="hint">Nothing queued for this company. Report on ops Telegram or the companion chat, or name a feature below.</p>
+    {{end}}
+  </section>
 
-{{if .Events}}
-<h3>Coming up</h3>
-<ol class="tasks">
-  {{range .Events}}
-  <li>
-    <div>
-      <p class="kicker">{{.ProjectName}} · {{.KindLabel}}</p>
-      <h3><a href="/admin/projects/{{.ProjectID}}?tab=dates">{{.Title}}</a></h3>
-      <p class="who">{{.WhenLabel}}{{if .Venue}} · {{.Venue}}{{end}}{{if .Outcome}} → {{.Outcome}}{{end}}</p>
-    </div>
-    <a class="ghost" href="/admin/projects/{{.ProjectID}}?tab=dates">Open</a>
-  </li>
-  {{end}}
-</ol>
-{{end}}
+  <aside class="today-side" id="chat">
+    <section class="today-chat" aria-label="Companion chat">
+      <header>
+        <p class="kicker">Companion</p>
+        <h3>Same clerks as ops Telegram</h3>
+      </header>
+      <div class="chat-log">
+        {{if .ChatThread}}
+          {{range .ChatThread}}
+          <p class="chat-line {{.Author}}"><span>{{.Author}}</span>{{.Body}}</p>
+          {{end}}
+        {{else}}
+          <p class="hint">Paste a field report, ask for CRM, or say what happened this week. Accept stays on the cards.</p>
+        {{end}}
+      </div>
+      <form class="chat-compose" method="post" action="/admin/today/chat">
+        <label class="sr-only" for="today-chat-text">Message</label>
+        <textarea id="today-chat-text" name="text" rows="3" required maxlength="4000" placeholder="Hospital speech done in Ikorodu — file CRM and next date"></textarea>
+        <button type="submit">Send</button>
+      </form>
+    </section>
+
+    <section class="today-features" id="features" aria-label="Feature backlog">
+      <header>
+        <p class="kicker">Build next</p>
+        <h3>Name a feature</h3>
+        <p class="hint">Describe what you want. A developer picks it up — this does not turn anything on by itself.</p>
+      </header>
+      <form class="feature-form" method="post" action="/admin/features">
+        <label>Name
+          <input name="name" required maxlength="120" placeholder="IGetBelle community on forum">
+        </label>
+        <label>What to build
+          <textarea name="description" required maxlength="2000" rows="3" placeholder="Host an IGetBelle internal forum the way Academy hosts Telegram: brief, speak policy, escalate."></textarea>
+        </label>
+        {{if .Projects}}
+        <label>Venture (optional)
+          <select name="project_id">
+            <option value="0">Whole company</option>
+            {{range .Projects}}
+            <option value="{{.ID}}">{{.Name}}</option>
+            {{end}}
+          </select>
+        </label>
+        {{end}}
+        <button type="submit">Save ask</button>
+      </form>
+      {{if .FeatureIntents}}
+      <ol class="feature-list">
+        {{range .FeatureIntents}}
+        <li>
+          <div>
+            <p class="kicker"><span class="stamp {{.StatusStamp}}">{{.StatusLabel}}</span>{{if .ProjectName}} · {{.ProjectName}}{{end}}</p>
+            <h4>{{.Name}}</h4>
+            <p class="who">{{.Description}}</p>
+          </div>
+          <form method="post" action="/admin/features/{{.ID}}/status" class="feature-status">
+            <select name="status" onchange="this.form.submit()">
+              <option value="wanted" {{if eq .Status "wanted"}}selected{{end}}>Wanted</option>
+              <option value="building" {{if eq .Status "building"}}selected{{end}}>Building</option>
+              <option value="done" {{if eq .Status "done"}}selected{{end}}>Done</option>
+            </select>
+          </form>
+        </li>
+        {{end}}
+      </ol>
+      {{end}}
+    </section>
+  </aside>
+</div>
 
 {{if .Projects}}
-<ol class="wall">
-  {{range .Projects}}
-  <li class="{{if .Proposal}}waiting{{else if or (eq .Stage "killed") (eq .Stage "parked")}}dim{{end}}">
-    <div class="doc-card-head">
-      <p class="kicker">{{.Slug}}</p>
-      <span class="stamp {{.StageStamp}}">{{.StageLabel}}</span>
-    </div>
-    <h3><a href="{{.NextHref}}">{{.Name}}</a></h3>
-    {{if .RunLabel}}<p class="flag">{{.RunLabel}}</p>{{end}}
-    {{if .Proposal}}<p class="flag">Proposal waiting — open Decide and Accept</p>{{end}}
-    {{if .NextEvent}}<p class="flag">{{.NextEvent.WhenLabel}} · {{.NextEvent.Title}}</p>{{end}}
-    {{if .Notes}}<p class="week">This week: {{.Notes}}</p>{{else}}<p class="hint">No this-week line — open Card and write one.</p>{{end}}
-    {{if .Mission}}<p class="flag">Mission: {{.Mission}}{{if .MissionDue}} · {{.MissionDue}}{{end}}</p>{{end}}
-    {{if .BurnNGN}}<p class="hint">Spend this month: {{.BurnNGN}} NGN</p>{{end}}
-    <p class="hint">{{if .MemberNames}}{{.MemberNames}}{{else}}No person yet — open Face and seat someone.{{end}}</p>
-  </li>
-  {{end}}
-</ol>
-{{else}}
-<p class="hint">No projects yet. <a class="quiet" href="/admin/projects/new">Open a project</a>: name it, then write who pays and for what.</p>
-{{end}}
-
 <p class="pulse">
-  <span><strong>{{len .Projects}}</strong> bets</span>
-  <span><strong>{{.UserCount}}</strong> people</span>
+  <span><strong>{{len .Projects}}</strong> ventures here</span>
+  <span><a class="quiet" href="/admin/projects">Open Projects</a></span>
 </p>
-<p class="hint">Ops Telegram is the office. Paste each person’s Telegram id from <code>/start</code> on People. WhatsApp is for customers, not receipts.{{range .Users}}{{if .TelegramID}} {{.Name}} <code>{{.TelegramID}}</code>{{end}}{{end}}</p>
+{{end}}
 {{end}}

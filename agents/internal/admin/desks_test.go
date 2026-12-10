@@ -262,11 +262,14 @@ func TestLayoutOfficeVsHandlerNav(t *testing.T) {
 	if !strings.Contains(got, `data-nav="home"`) || !strings.Contains(got, "/admin/users") {
 		t.Fatal("office nav")
 	}
-	if !strings.Contains(got, "Office") || !strings.Contains(got, `href="/admin/settings"`) {
-		t.Fatal("office dropdown")
+	if !strings.Contains(got, "Tools") || !strings.Contains(got, `href="/admin/settings"`) {
+		t.Fatal("tools dropdown")
 	}
 	if !strings.Contains(got, `href="/admin/crm"`) || !strings.Contains(got, `href="/admin/files"`) || !strings.Contains(got, `href="/admin/grants"`) {
-		t.Fatal("office books")
+		t.Fatal("tools books")
+	}
+	if !strings.Contains(got, "Today") || !strings.Contains(got, "company-switch") {
+		t.Fatal("today + company switch")
 	}
 	if !strings.Contains(got, `href="/admin/docs"`) {
 		t.Fatal("docs on the rail")

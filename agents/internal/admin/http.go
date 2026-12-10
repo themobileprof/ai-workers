@@ -121,6 +121,13 @@ type pageData struct {
 	Tab             string
 	RunSteps        []RunStep
 	RunLeft         int
+	Companies       []Company
+	Company         *Company
+	TodayCards      []TodayCard
+	TodayRanked     bool
+	FeatureIntents  []FeatureIntent
+	ChatID          string
+	ChatThread      []OpsChatLine
 }
 
 type kv struct {
@@ -211,6 +218,10 @@ func (s *Server) Register(mux *http.ServeMux) {
 	mux.HandleFunc("POST /admin/logout", s.logout)
 	mux.HandleFunc("GET /admin", s.home)
 	mux.HandleFunc("GET /admin/", s.home)
+	mux.HandleFunc("POST /admin/company", s.companySwitchPOST)
+	mux.HandleFunc("POST /admin/today/chat", s.todayChatPOST)
+	mux.HandleFunc("POST /admin/features", s.featureIntentPOST)
+	mux.HandleFunc("POST /admin/features/{id}/status", s.featureIntentStatusPOST)
 	mux.HandleFunc("GET /admin/projects", s.projectsGET)
 	mux.HandleFunc("GET /admin/projects/new", s.projectNewGET)
 	mux.HandleFunc("GET /admin/projects/{id}", s.projectEditGET)
@@ -844,6 +855,13 @@ func (s *Server) render(w http.ResponseWriter, name string, data pageData) {
 	data.CanPeople = isOwner(data.User)
 	data.CanOffice = canOffice(data.User)
 	data.DeskCatalog = AllDesks()
+	if data.Company == nil {
+		co := companyBySlug(companyTMP)
+		data.Company = &co
+	}
+	if len(data.Companies) == 0 {
+		data.Companies = defaultCompanies()
+	}
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.Header().Set("Cache-Control", "no-store")
 	if err := t.ExecuteTemplate(w, "layout.html", data); err != nil {

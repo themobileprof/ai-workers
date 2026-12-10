@@ -7,10 +7,10 @@
   <link rel="icon" href="/site/themobileprof_cloud.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,500&family=Manrope:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/admin/static/desk.css">
 </head>
-<body{{if eq .Nav "flows"}} class="framed"{{else if .User}} class="room" data-room="{{.Nav}}"{{end}}>
+<body{{if eq .Nav "flows"}} class="framed"{{else if .User}} class="room light" data-room="{{.Nav}}"{{else}} class="light"{{end}}>
   <svg class="sprite" aria-hidden="true" focusable="false">
     <symbol id="i-board" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="11" width="7" height="10" rx="1.5"/><rect x="3" y="15" width="7" height="6" rx="1.5"/></symbol>
     <symbol id="i-projects" viewBox="0 0 24 24"><path d="M4 7h16v12H4z"/><path d="M8 7V5h8v2"/></symbol>
@@ -44,25 +44,25 @@
   {{if .User}}
   <header class="mast">
     <a class="brand" href="{{if .CanOffice}}/admin/{{else}}/admin/desks{{end}}">
-      <img class="logo" src="/site/themobileprof_cloud.png" width="56" height="56" alt="TheMobileProf">
+      <img class="logo" src="/site/themobileprof_cloud.png" width="56" height="56" alt="">
       <div>
-        <p class="kicker">TheMobileProf · Lagos</p>
-        <h1>{{if .CanOffice}}Company desk{{else}}Handler desk{{end}}</h1>
+        <p class="kicker">Lagos · {{if .Company}}{{.Company.ShortName}}{{else}}Desk{{end}}</p>
+        <h1>{{if .Company}}{{.Company.Name}}{{else if .CanOffice}}Today{{else}}Handler desk{{end}}</h1>
       </div>
     </a>
+    {{if .CanOffice}}
+    <form class="company-switch" method="post" action="/admin/company" aria-label="Switch company">
+      <input type="hidden" name="next" value="{{if eq .Nav "home"}}/admin/{{else}}/admin/{{end}}">
+      {{range .Companies}}
+      <button type="submit" name="company" value="{{.Slug}}" class="{{if $.Company}}{{if eq $.Company.Slug .Slug}}on{{end}}{{end}}">{{.ShortName}}</button>
+      {{end}}
+    </form>
+    {{end}}
     <nav class="rail" aria-label="Desk">
       {{if .CanOffice}}
       <a class="nav-link{{if eq .Nav "home"}} on{{end}}" data-nav="home" href="/admin/">
         <svg class="ico"><use href="#i-board"/></svg>
-        <span>Board</span>
-      </a>
-      <a class="nav-link{{if eq .Nav "projects"}} on{{end}}" href="/admin/projects">
-        <svg class="ico"><use href="#i-projects"/></svg>
-        <span>Projects</span>
-      </a>
-      <a class="nav-link{{if eq .Nav "delivery"}} on{{end}}" href="/admin/delivery">
-        <svg class="ico"><use href="#i-workers"/></svg>
-        <span>Delivery</span>
+        <span>Today</span>
       </a>
       {{if .CanPeople}}
       <a class="nav-link{{if eq .Nav "users"}} on{{end}}" href="/admin/users">
@@ -70,13 +70,19 @@
         <span>People</span>
       </a>
       {{end}}
-      <details class="menu{{if officeMenuOn .Nav}} on{{end}}">
+      <details class="menu{{if or (eq .Nav "projects") (eq .Nav "delivery") (officeMenuOn .Nav) (deskNavOn .Nav .NavDesks)}} on{{end}}">
         <summary>
           <svg class="ico"><use href="#i-office"/></svg>
-          <span>Office</span>
+          <span>Tools</span>
           <svg class="chev"><use href="#i-chevron"/></svg>
         </summary>
         <div class="menu-pop" role="menu">
+          <a role="menuitem" href="/admin/projects" {{if eq .Nav "projects"}}class="on"{{end}}>
+            <svg class="ico"><use href="#i-projects"/></svg> Projects
+          </a>
+          <a role="menuitem" href="/admin/delivery" {{if eq .Nav "delivery"}}class="on"{{end}}>
+            <svg class="ico"><use href="#i-workers"/></svg> Delivery
+          </a>
           <a role="menuitem" href="/admin/crm" {{if eq .Nav "crm"}}class="on"{{end}}>
             <svg class="ico"><use href="#i-crm"/></svg> CRM
           </a>
@@ -89,9 +95,14 @@
           <a role="menuitem" href="/admin/settings" {{if eq .Nav "settings"}}class="on"{{end}}>
             <svg class="ico"><use href="#i-defaults"/></svg> Defaults
           </a>
+          {{range .NavDesks}}
+          <a role="menuitem" href="{{.Path}}" {{if or (eq $.Nav (printf "desk-%s" .Slug)) (eq $.Nav .Slug)}}class="on"{{end}}>
+            <svg class="ico"><use href="#i-{{.Slug}}"/></svg> {{.Title}}
+          </a>
+          {{end}}
         </div>
       </details>
-      {{end}}
+      {{else}}
       {{if .NavDesks}}
       <details class="menu{{if deskNavOn .Nav .NavDesks}} on{{end}}">
         <summary>
@@ -107,6 +118,7 @@
           {{end}}
         </div>
       </details>
+      {{end}}
       {{end}}
       <a class="nav-link{{if or (eq .Nav "docs") (eq .Nav "guide") (eq .Nav "episodes")}} on{{end}}" href="/admin/docs">
         <svg class="ico"><use href="#i-docs"/></svg>
@@ -196,6 +208,15 @@
   {{end}}
   <script>
   (function () {
+    (function markCompany() {
+      var form = document.querySelector(".company-switch");
+      if (!form) return;
+      var match = document.cookie.match(/(?:^|; )desk_company=([^;]*)/);
+      var slug = match ? decodeURIComponent(match[1]) : "";
+      form.querySelectorAll("button[name=company]").forEach(function (btn) {
+        btn.classList.toggle("on", slug ? btn.value === slug : btn.value === "tmp");
+      });
+    })();
     function activate(root, id) {
       root.querySelectorAll('[role="tab"]').forEach(function (btn) {
         var on = btn.getAttribute("data-tab") === id;

@@ -69,11 +69,11 @@ func TestGuideDockOnSignedInLayout(t *testing.T) {
 	if !strings.Contains(body, "Fill it or ask") || !strings.Contains(body, "submitDraft") {
 		t.Fatal("Help? must walk page forms")
 	}
-	if !strings.Contains(body, `data-room="home"`) || !strings.Contains(body, `class="now"`) {
-		t.Fatal("board must be a distinct room with a now strip")
+	if !strings.Contains(body, `data-room="home"`) || !strings.Contains(body, `class="today-queue"`) {
+		t.Fatal("today must be a distinct room with a queue")
 	}
-	if !strings.Contains(body, "Check each card") || !strings.Contains(body, `class="recipe"`) {
-		t.Fatal("board must list numbered steps")
+	if !strings.Contains(body, "Today") || !strings.Contains(body, `class="today-chat"`) {
+		t.Fatal("today must show the companion chat")
 	}
 	ep := httptest.NewRecorder()
 	s.render(ep, "episodes", pageData{Title: "Episodes", Nav: "episodes", User: &User{Name: "Ada", Role: "owner"}})
