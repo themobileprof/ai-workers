@@ -20,10 +20,14 @@ type TodayCard struct {
 	Detail     string
 	Href       string
 	AcceptHref string // POST target when the stamp is Accept on a desk job
+	CloseHref  string // POST target for Close loop / due done with optional note
 	AcceptID   int64
+	LoopID     int64
 	Desk       string
 	Priority   int
 	Stamp      string
+	Noteable   bool
+	Items      []WorkLoopItem
 }
 
 type TodayBundle struct {
@@ -38,17 +42,63 @@ func deskJobHref(j DeskJob) string {
 	return "/admin/desks/" + j.Desk + "?job=" + strconv.FormatInt(j.ID, 10)
 }
 
-func buildTodayCards(company Company, projects []Project, events []ProjectEvent, items []WorkItem, jobs []DeskJob, due []CRMContact, intents []FeatureIntent) []TodayCard {
+func buildTodayCards(company Company, projects []Project, events []ProjectEvent, items []WorkItem, jobs []DeskJob, due []CRMContact, intents []FeatureIntent, loops []WorkLoop, skip map[string]map[int64]bool) []TodayCard {
 	projectIDs := map[int64]bool{}
 	projectByID := map[int64]Project{}
 	for _, p := range projects {
 		projectIDs[p.ID] = true
 		projectByID[p.ID] = p
 	}
+	if skip == nil {
+		skip = map[string]map[int64]bool{}
+	}
 
 	var cards []TodayCard
+	for _, loop := range loops {
+		enriched := loop
+		var lines []string
+		openSoft := 0
+		decideN := 0
+		for _, it := range loop.Items {
+			if it.Label == "" {
+				continue
+			}
+			lines = append(lines, it.Label)
+			if it.Decide {
+				decideN++
+			} else if it.Open {
+				openSoft++
+			}
+		}
+		detail := trimDetail(pickText(loop.Summary, strings.Join(lines, " · ")), 180)
+		if loop.ProjectName != "" {
+			detail = strings.TrimSpace(loop.ProjectName + " · " + detail)
+		}
+		stamp := "Loop"
+		if decideN > 0 {
+			stamp = "Loop · Decide"
+		}
+		cards = append(cards, TodayCard{
+			ID:        "loop-" + strconv.FormatInt(loop.ID, 10),
+			Kind:      "loop",
+			Title:     loop.Title,
+			Detail:    detail,
+			Href:      "/admin/#loop-" + strconv.FormatInt(loop.ID, 10),
+			CloseHref: "/admin/loops/" + strconv.FormatInt(loop.ID, 10) + "/close",
+			LoopID:    loop.ID,
+			Priority:  8,
+			Stamp:     stamp,
+			Noteable:  true,
+			Items:     enriched.Items,
+		})
+		_ = openSoft
+	}
+
 	for _, j := range jobs {
 		if !j.Proposed() {
+			continue
+		}
+		if skip["job"][j.ID] {
 			continue
 		}
 		cards = append(cards, TodayCard{
@@ -62,6 +112,7 @@ func buildTodayCards(company Company, projects []Project, events []ProjectEvent,
 			Desk:       j.Desk,
 			Priority:   10,
 			Stamp:      "Decide",
+			Noteable:   true,
 		})
 	}
 
@@ -69,19 +120,27 @@ func buildTodayCards(company Company, projects []Project, events []ProjectEvent,
 		if !projectIDs[e.ProjectID] {
 			continue
 		}
+		if skip["event"][e.ID] {
+			continue
+		}
 		cards = append(cards, TodayCard{
-			ID:       "event-" + strconv.FormatInt(e.ID, 10),
-			Kind:     "due",
-			Title:    e.Title,
-			Detail:   strings.TrimSpace(e.ProjectName + " · " + e.WhenLabel() + kindVenue(e)),
-			Href:     "/admin/projects/" + strconv.FormatInt(e.ProjectID, 10) + "?tab=dates",
-			Priority: 20,
-			Stamp:    e.KindLabel(),
+			ID:        "event-" + strconv.FormatInt(e.ID, 10),
+			Kind:      "due",
+			Title:     e.Title,
+			Detail:    strings.TrimSpace(e.ProjectName + " · " + e.WhenLabel() + kindVenue(e)),
+			Href:      "/admin/projects/" + strconv.FormatInt(e.ProjectID, 10) + "?tab=dates",
+			CloseHref: "/admin/projects/" + strconv.FormatInt(e.ProjectID, 10) + "/events/" + strconv.FormatInt(e.ID, 10) + "/delivered",
+			Priority:  20,
+			Stamp:     e.KindLabel(),
+			Noteable:  true,
 		})
 	}
 
 	for _, c := range due {
 		if c.ProjectID > 0 && !projectIDs[c.ProjectID] {
+			continue
+		}
+		if skip["crm"][c.ID] {
 			continue
 		}
 		detail := strings.TrimSpace(c.NextAction)
@@ -96,13 +155,15 @@ func buildTodayCards(company Company, projects []Project, events []ProjectEvent,
 			detail = strings.TrimSpace(c.ProjectName + " · " + detail)
 		}
 		cards = append(cards, TodayCard{
-			ID:       "crm-" + strconv.FormatInt(c.ID, 10),
-			Kind:     "due",
-			Title:    pickText(c.Name, "CRM follow-up"),
-			Detail:   trimDetail(detail, 160),
-			Href:     "/admin/crm/" + strconv.FormatInt(c.ID, 10),
-			Priority: 25,
-			Stamp:    "CRM",
+			ID:        "crm-" + strconv.FormatInt(c.ID, 10),
+			Kind:      "due",
+			Title:     pickText(c.Name, "CRM follow-up"),
+			Detail:    trimDetail(detail, 160),
+			Href:      "/admin/crm/" + strconv.FormatInt(c.ID, 10),
+			CloseHref: "/admin/crm/" + strconv.FormatInt(c.ID, 10) + "/clear-due",
+			Priority:  25,
+			Stamp:     "CRM",
+			Noteable:  true,
 		})
 	}
 
@@ -111,6 +172,9 @@ func buildTodayCards(company Company, projects []Project, events []ProjectEvent,
 			continue
 		}
 		if it.ProjectID > 0 && !projectIDs[it.ProjectID] {
+			continue
+		}
+		if skip["task"][it.ID] {
 			continue
 		}
 		prio := 30
@@ -126,13 +190,15 @@ func buildTodayCards(company Company, projects []Project, events []ProjectEvent,
 			}
 		}
 		cards = append(cards, TodayCard{
-			ID:       "task-" + strconv.FormatInt(it.ID, 10),
-			Kind:     "task",
-			Title:    pickText(it.Title, "Open task"),
-			Detail:   trimDetail(detail, 160),
-			Href:     "/admin/delivery",
-			Priority: prio,
-			Stamp:    "Delivery",
+			ID:        "task-" + strconv.FormatInt(it.ID, 10),
+			Kind:      "task",
+			Title:     pickText(it.Title, "Open task"),
+			Detail:    trimDetail(detail, 160),
+			Href:      "/admin/delivery",
+			CloseHref: "/admin/delivery/items/" + strconv.FormatInt(it.ID, 10) + "/done",
+			Priority:  prio,
+			Stamp:     "Delivery",
+			Noteable:  true,
 		})
 	}
 
@@ -190,8 +256,8 @@ func buildTodayCards(company Company, projects []Project, events []ProjectEvent,
 	sortTodayCards(cards)
 	_ = company
 	_ = projectByID
-	if len(cards) > 24 {
-		cards = cards[:24]
+	if len(cards) > 28 {
+		cards = cards[:28]
 	}
 	return cards
 }

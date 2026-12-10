@@ -112,6 +112,9 @@ CREATE TABLE IF NOT EXISTS sessions (
 	if err := s.migrateFeatureIntents(ctx); err != nil {
 		return err
 	}
+	if err := s.migrateWorkLoops(ctx); err != nil {
+		return err
+	}
 	if err := s.migrateLegal(ctx); err != nil {
 		return err
 	}

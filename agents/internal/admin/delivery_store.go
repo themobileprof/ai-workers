@@ -257,8 +257,8 @@ func (s *Store) ApplyCheckins(ctx context.Context, actor User, ids []int64, stat
 	return n, nil
 }
 
-func (s *Store) AcceptPlanItems(ctx context.Context, actor User, items []WorkItem) (int, error) {
-	n := 0
+func (s *Store) AcceptPlanItems(ctx context.Context, actor User, items []WorkItem) ([]WorkItem, error) {
+	var created []WorkItem
 	openBy := map[int64]int{}
 	for _, it := range items {
 		p, err := s.GetProject(ctx, it.ProjectID)
@@ -286,12 +286,13 @@ func (s *Store) AcceptPlanItems(ctx context.Context, actor User, items []WorkIte
 			it.Status = "open"
 			openBy[p.ID] = open + 1
 		}
-		if _, err := s.InsertWorkItem(ctx, it); err != nil {
-			return n, err
+		saved, err := s.InsertWorkItem(ctx, it)
+		if err != nil {
+			return created, err
 		}
-		n++
+		created = append(created, saved)
 	}
-	return n, nil
+	return created, nil
 }
 
 func (s *Store) deliveryOverlay(ctx context.Context, actor *User, projectSlug string) map[string]any {

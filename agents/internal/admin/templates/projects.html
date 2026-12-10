@@ -512,8 +512,8 @@
           </div>
           {{if .Planned}}
           <div class="row-actions">
-            <form class="inline" method="post" action="/admin/projects/{{$.Project.ID}}/events/{{.ID}}/delivered"><button type="submit">Delivered</button></form>
-            <form class="inline" method="post" action="/admin/projects/{{$.Project.ID}}/events/{{.ID}}/skip"><button class="ghost" type="submit">Skip</button></form>
+            <form class="inline close-form" method="post" action="/admin/projects/{{$.Project.ID}}/events/{{.ID}}/delivered"><input name="note" maxlength="400" placeholder="Optional close note"><button type="submit">Delivered</button></form>
+            <form class="inline close-form" method="post" action="/admin/projects/{{$.Project.ID}}/events/{{.ID}}/skip"><input name="note" maxlength="400" placeholder="Optional note"><button class="ghost" type="submit">Skip</button></form>
           </div>
           {{end}}
         </li>

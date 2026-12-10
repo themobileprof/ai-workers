@@ -38,8 +38,27 @@ func (s *Server) home(w http.ResponseWriter, r *http.Request) {
 	due, _ := s.store.ListDueCRMContacts(r.Context(), time.Now())
 	intents, _ := s.store.ListFeatureIntents(r.Context(), company.Slug, 20)
 	ops, _ := s.store.ListRecentOpsLines(r.Context(), 16)
+	loops, _ := s.store.ListOpenWorkLoops(r.Context(), company.Slug, 20)
+	for i := range loops {
+		if enriched, err := s.store.enrichLoopItems(r.Context(), loops[i]); err == nil {
+			loops[i] = enriched
+		}
+	}
+	skip := map[string]map[int64]bool{
+		"crm":   {},
+		"event": {},
+		"task":  {},
+		"job":   {},
+	}
+	for _, loop := range loops {
+		for _, it := range loop.Items {
+			if skip[it.Kind] != nil {
+				skip[it.Kind][it.RefID] = true
+			}
+		}
+	}
 
-	cards := buildTodayCards(company, projects, companyEvents, items, jobs, due, intents)
+	cards := buildTodayCards(company, projects, companyEvents, items, jobs, due, intents, loops, skip)
 	cards, ranked := s.rankTodayCards(r.Context(), company, cards, ops)
 
 	chatID := deskChatID(u.ID, company.Slug)
@@ -83,6 +102,27 @@ func filterEventsForProjects(events []ProjectEvent, projects []Project) []Projec
 		}
 	}
 	return out
+}
+
+func (s *Server) loopClosePOST(w http.ResponseWriter, r *http.Request) {
+	u := s.requireAdmin(w, r)
+	if u == nil {
+		return
+	}
+	if !canOffice(u) {
+		http.Error(w, "forbidden", http.StatusForbidden)
+		return
+	}
+	if !sameOrigin(w, r) {
+		return
+	}
+	id, _ := strconv.ParseInt(r.PathValue("id"), 10, 64)
+	note := formCloseNote(r)
+	if _, err := s.store.CloseWorkLoop(r.Context(), id, note, u.ID); err != nil {
+		http.Redirect(w, r, "/admin/?err="+url.QueryEscape(err.Error()), http.StatusSeeOther)
+		return
+	}
+	http.Redirect(w, r, "/admin/", http.StatusSeeOther)
 }
 
 func (s *Server) featureIntentPOST(w http.ResponseWriter, r *http.Request) {

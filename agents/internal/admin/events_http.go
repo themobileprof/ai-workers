@@ -79,7 +79,7 @@ func (s *Server) projectEventStamp(status string) http.HandlerFunc {
 			http.NotFound(w, r)
 			return
 		}
-		if err := s.store.SetProjectEventStatus(r.Context(), p.ID, id, status); err != nil {
+		if err := s.store.SetProjectEventStatusNote(r.Context(), p.ID, id, status, formCloseNote(r)); err != nil {
 			roster, _ := s.store.ListUsers(r.Context())
 			s.render(w, "projects", s.projectView(r.Context(), u, p, roster, err.Error(), ""))
 			return

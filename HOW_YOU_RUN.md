@@ -27,7 +27,7 @@ n8n is the public door for WhatsApp, inbound email, and cron. A Go process holds
 
 1. You Ask on the desk, you send a prefixed ops Telegram message, or (on ops 1:1) you send plain text.
 2. The worker proposes: copy, a job, a draft, a week plan, or an ads pack.
-3. You click **Accept** or **Turn away** on the desk. Typing in chat does not Accept. When you Turn away, you may type a short reason. That reason is stored on a staff episode and shown to the next draft on the same desk and bet. It does not train the model, and Chat still never Accepts.
+3. You click **Accept** or **Turn away** on the desk. Typing in chat does not Accept. When you Turn away, you may type a short reason. That reason is stored on a staff episode and shown to the next draft on the same desk and bet. It does not train the model, and Chat still never Accepts. Closing a loop, clearing CRM due, marking a date Delivered, or finishing a Delivery task may take an optional close note; that note is stored on the record (CRM timeline, date outcome, or close_notes).
 
 Workers never hire anyone, never send WhatsApp, Telegram, or email themselves, never publish a web page, and never write Google Drive except when a catalog match files itself. They never stamp a project **stage**, never compute VAT, never invent emails or phones, and never spend ads from chat.
 

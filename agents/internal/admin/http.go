@@ -220,6 +220,7 @@ func (s *Server) Register(mux *http.ServeMux) {
 	mux.HandleFunc("GET /admin/", s.home)
 	mux.HandleFunc("POST /admin/company", s.companySwitchPOST)
 	mux.HandleFunc("POST /admin/today/chat", s.todayChatPOST)
+	mux.HandleFunc("POST /admin/loops/{id}/close", s.loopClosePOST)
 	mux.HandleFunc("POST /admin/features", s.featureIntentPOST)
 	mux.HandleFunc("POST /admin/features/{id}/status", s.featureIntentStatusPOST)
 	mux.HandleFunc("GET /admin/projects", s.projectsGET)

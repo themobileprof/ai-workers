@@ -3,7 +3,7 @@
   <div>
     <p class="kicker">{{if .Company}}{{.Company.LegalName}}{{else}}Desk{{end}}</p>
     <h2>Today</h2>
-    <p class="lede">{{if .TodayRanked}}Ranked from your open stamps, dates, and recent ops.{{else}}Stamps first, then dates and open loops. Chat never Accepts.{{end}}</p>
+    <p class="lede">{{if .TodayRanked}}Ranked from loops, stamps, dates, and recent ops.{{else}}Loops first, then stamps and open items. Optional close notes stay on the record. Chat never Accepts.{{end}}</p>
   </div>
   <p class="pulse today-pulse">
     <span><strong>{{len .TodayCards}}</strong> on the queue</span>
@@ -18,16 +18,31 @@
     {{if .TodayCards}}
     <ol class="today-cards">
       {{range .TodayCards}}
-      <li class="today-card kind-{{.Kind}}">
+      <li class="today-card kind-{{.Kind}}" {{if .LoopID}}id="loop-{{.LoopID}}"{{end}}>
         <div class="today-card-main">
           <p class="kicker">{{.Stamp}}{{if .Desk}} · {{.Desk}}{{end}}</p>
           <h3><a href="{{.Href}}">{{.Title}}</a></h3>
           {{if .Detail}}<p class="who">{{.Detail}}</p>{{end}}
+          {{if .Items}}
+          <ul class="loop-items">
+            {{range .Items}}
+            <li>{{if .Href}}<a href="{{.Href}}">{{.Label}}</a>{{else}}{{.Label}}{{end}}{{if .Decide}} · Accept{{else if .Open}} · open{{end}}</li>
+            {{end}}
+          </ul>
+          {{end}}
         </div>
         <div class="today-card-actions">
           {{if .AcceptHref}}
-          <form method="post" action="{{.AcceptHref}}">
+          <form method="post" action="{{.AcceptHref}}" class="close-form">
+            {{if .Noteable}}<input name="note" maxlength="400" placeholder="Optional note">{{end}}
             <button type="submit">Accept</button>
+          </form>
+          {{end}}
+          {{if .CloseHref}}
+          <form method="post" action="{{.CloseHref}}" class="close-form">
+            <input type="hidden" name="next" value="/admin/">
+            {{if .Noteable}}<input name="note" maxlength="400" placeholder="Optional close note">{{end}}
+            <button type="submit">{{if eq .Kind "loop"}}Close loop{{else if eq .Stamp "CRM"}}Due done{{else if eq .Kind "task"}}Done{{else}}Delivered{{end}}</button>
           </form>
           {{end}}
           <a class="ghost" href="{{.Href}}">Open</a>

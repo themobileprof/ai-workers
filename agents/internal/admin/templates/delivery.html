@@ -54,8 +54,8 @@
           </div>
           {{if eq .Status "open"}}
           <div class="row-actions">
-            <form class="inline" method="post" action="/admin/delivery/items/{{.ID}}/done"><button type="submit">Done</button></form>
-            <form class="inline" method="post" action="/admin/delivery/items/{{.ID}}/skip"><button class="ghost" type="submit">Skip</button></form>
+            <form class="inline close-form" method="post" action="/admin/delivery/items/{{.ID}}/done"><input name="note" maxlength="400" placeholder="Optional close note"><button type="submit">Done</button></form>
+            <form class="inline close-form" method="post" action="/admin/delivery/items/{{.ID}}/skip"><input name="note" maxlength="400" placeholder="Optional note"><button class="ghost" type="submit">Skip</button></form>
           </div>
           {{end}}
         </li>

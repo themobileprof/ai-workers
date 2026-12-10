@@ -62,7 +62,7 @@ Customer development is a **human** on Face with this week’s line (“three Ik
 
 These are the website, not extra agents:
 
-- **Today** — owner/BDM home. A ranked queue of decide stamps, dates, CRM due, open tasks, stale ventures, and named feature asks for the company you switched to (TMP or IGetBelle). Companion chat mirrors ops Telegram; chat still never Accepts.
+- **Today** — owner/BDM home. A ranked queue of field **loops** (one report → CRM + Dates + tasks + spend), then decide stamps, dates, CRM due, open tasks, stale ventures, and named feature asks for the company you switched to (TMP or IGetBelle). **Close loop** clears due/delivered/done lines with an optional note; proposed Accept jobs stay until you stamp them. Companion chat mirrors ops Telegram; chat still never Accepts.
 - **Company switch** — TMP and IGetBelle Technologies share the same desk language. Ventures and feature asks filter to the company you selected.
 - **Projects** — ventures under the active company. Each card shows one next action. Open it and do that step. Card holds hypothesis, this week’s mission, and a monthly NGN figure you paste.
 - **People** — roster, hours/week, desk ticks, Telegram id (ops bot).

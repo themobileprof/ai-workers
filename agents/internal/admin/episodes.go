@@ -73,7 +73,11 @@ func formReason(r *http.Request) string {
 		return ""
 	}
 	_ = r.ParseForm()
-	return clipRunes(redactEpisodeText(r.FormValue("reason")), 200)
+	n := strings.TrimSpace(r.FormValue("reason"))
+	if n == "" {
+		n = strings.TrimSpace(r.FormValue("note"))
+	}
+	return clipRunes(redactEpisodeText(n), 200)
 }
 
 func episodeInput(data map[string]any) map[string]any {

@@ -107,8 +107,10 @@ func (s *Server) applyDeliveryReport(ctx context.Context, u User, req contract.R
 	source := firstNonEmpty(req.TaskDescription, strVal(data["reply_to"]))
 	logBody := firstNonEmpty(strVal(sd["log"]), strings.TrimSpace(req.TaskDescription))
 	summary := firstNonEmpty(strVal(sd["summary"]), clipRunes(logBody, 120))
-	if strVal(sd["log"]) != "" || opschat.LooksLikeReport(req.TaskDescription) {
-		_, _ = s.store.InsertDeliveryReport(ctx, DeliveryReport{
+	var reportID int64
+	isReport := strVal(sd["log"]) != "" || opschat.LooksLikeReport(req.TaskDescription) || taskType == "report"
+	if isReport {
+		rep, err := s.store.InsertDeliveryReport(ctx, DeliveryReport{
 			ActorID: u.ID,
 			Summary: summary,
 			Body:    logBody,
@@ -119,6 +121,9 @@ func (s *Server) applyDeliveryReport(ctx context.Context, u User, req contract.R
 			"spend":       sd["spend"],
 			"projects":    sd["projects"],
 		})
+		if err == nil {
+			reportID = rep.ID
+		}
 	}
 
 	open, _ := s.store.ListWorkItems(ctx, 0, 0)
@@ -133,6 +138,7 @@ func (s *Server) applyDeliveryReport(ctx context.Context, u User, req contract.R
 		_, _ = s.store.ApplyCheckins(ctx, u, uniqIDs(skippedIDs), "skipped")
 	}
 
+	var createdTasks []WorkItem
 	if boolVal(sd["save_own_items"]) {
 		var own []WorkItem
 		for _, it := range workItemsFromPlan(sd["items"]) {
@@ -145,17 +151,54 @@ func (s *Server) applyDeliveryReport(ctx context.Context, u User, req contract.R
 			own = append(own, it)
 		}
 		if len(own) > 0 {
-			_, _ = s.store.AcceptPlanItems(ctx, u, own)
+			createdTasks, _ = s.store.AcceptPlanItems(ctx, u, own)
 		}
 	}
 
-	s.applyReportContacts(ctx, u, source, sd)
-	s.applyReportEvents(ctx, sd)
+	contactIDs := s.applyReportContacts(ctx, u, source, sd)
+	eventIDs, projectID := s.applyReportEvents(ctx, sd)
 	s.applyReportCardNotes(ctx, sd)
-	s.fileReportSpend(ctx, u, sd)
+	jobIDs := s.fileReportSpend(ctx, u, sd)
+
+	if isReport && (len(contactIDs) > 0 || len(eventIDs) > 0 || len(createdTasks) > 0 || len(jobIDs) > 0) {
+		co := companyTMP
+		if projectID > 0 {
+			if p, err := s.store.GetProject(ctx, projectID); err == nil && p.CompanySlug != "" {
+				co = p.CompanySlug
+			}
+		} else if slug := firstNonEmpty(strVal(data["project_slug"]), strVal(sd["project_slug"])); slug != "" {
+			if p, err := s.store.GetProjectBySlug(ctx, slug); err == nil {
+				projectID = p.ID
+				co = p.CompanySlug
+			}
+		}
+		loop, err := s.store.CreateWorkLoop(ctx, WorkLoop{
+			CompanySlug: co,
+			ProjectID:   projectID,
+			Title:       firstNonEmpty(summary, "Field report"),
+			Summary:     clipRunes(logBody, 400),
+			Source:      "report",
+			ReportID:    reportID,
+		})
+		if err == nil {
+			for _, id := range contactIDs {
+				_ = s.store.AddWorkLoopItem(ctx, loop.ID, "crm", id)
+			}
+			for _, id := range eventIDs {
+				_ = s.store.AddWorkLoopItem(ctx, loop.ID, "event", id)
+			}
+			for _, it := range createdTasks {
+				_ = s.store.AddWorkLoopItem(ctx, loop.ID, "task", it.ID)
+			}
+			for _, id := range jobIDs {
+				_ = s.store.AddWorkLoopItem(ctx, loop.ID, "job", id)
+			}
+		}
+	}
 }
 
-func (s *Server) applyReportContacts(ctx context.Context, u User, source string, sd map[string]any) {
+func (s *Server) applyReportContacts(ctx context.Context, u User, source string, sd map[string]any) []int64 {
+	var ids []int64
 	for _, raw := range anyMaps(sd["contacts"]) {
 		if !boolVal(raw["record_lead"]) && strVal(raw["name"]) == "" && strVal(raw["company"]) == "" && strVal(raw["contact_name"]) == "" {
 			continue
@@ -212,10 +255,12 @@ func (s *Server) applyReportContacts(ctx context.Context, u User, source string,
 			Summary:   clipCRM(firstNonEmpty(strVal(sd["summary"]), "Field report from "+u.Name), 400),
 			Body:      body,
 		})
+		ids = append(ids, c.ID)
 	}
+	return ids
 }
 
-func (s *Server) applyReportEvents(ctx context.Context, sd map[string]any) {
+func (s *Server) applyReportEvents(ctx context.Context, sd map[string]any) (ids []int64, projectID int64) {
 	for _, raw := range anyMaps(sd["events"]) {
 		slug := strVal(raw["project_slug"])
 		title := strVal(raw["title"])
@@ -234,7 +279,7 @@ func (s *Server) applyReportEvents(ctx context.Context, sd map[string]any) {
 		if !validEventKind(kind) {
 			kind = "field"
 		}
-		_, _ = s.store.InsertProjectEvent(ctx, ProjectEvent{
+		ev, err := s.store.InsertProjectEvent(ctx, ProjectEvent{
 			ProjectID: p.ID,
 			Title:     title,
 			Kind:      kind,
@@ -243,7 +288,15 @@ func (s *Server) applyReportEvents(ctx context.Context, sd map[string]any) {
 			Audience:  strVal(raw["audience"]),
 			Outcome:   strVal(raw["outcome"]),
 		})
+		if err != nil {
+			continue
+		}
+		ids = append(ids, ev.ID)
+		if projectID == 0 {
+			projectID = p.ID
+		}
 	}
+	return ids, projectID
 }
 
 func (s *Server) applyReportCardNotes(ctx context.Context, sd map[string]any) {
@@ -265,16 +318,20 @@ func (s *Server) applyReportCardNotes(ctx context.Context, sd map[string]any) {
 	}
 }
 
-func (s *Server) fileReportSpend(ctx context.Context, u User, sd map[string]any) {
+func (s *Server) fileReportSpend(ctx context.Context, u User, sd map[string]any) []int64 {
+	var ids []int64
 	for _, raw := range anyMaps(sd["spend"]) {
 		job, ok := spendJobFromReport(u, raw)
 		if !ok {
 			continue
 		}
-		if _, err := s.store.InsertDeskJob(ctx, job); err != nil {
+		saved, err := s.store.InsertDeskJob(ctx, job)
+		if err != nil {
 			continue
 		}
+		ids = append(ids, saved.ID)
 	}
+	return ids
 }
 
 func spendJobFromReport(u User, raw map[string]any) (DeskJob, bool) {

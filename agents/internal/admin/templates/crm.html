@@ -29,7 +29,7 @@
       </div>
       {{if .Contact.NextAction}}<p class="week">Next: {{.Contact.NextAction}}{{if .Contact.NextActionBy}} · {{.Contact.NextActionBy}}{{end}}</p>{{end}}
       <div class="row-actions">
-        {{if .Contact.HasDue}}<form class="inline" method="post" action="/admin/crm/{{.Contact.ID}}/clear-due"><input type="hidden" name="next" value="/admin/crm/{{.Contact.ID}}"><button type="submit">Due done</button></form>{{end}}
+        {{if .Contact.HasDue}}<form class="inline close-form" method="post" action="/admin/crm/{{.Contact.ID}}/clear-due"><input type="hidden" name="next" value="/admin/crm/{{.Contact.ID}}"><input name="note" maxlength="400" placeholder="Optional close note"><button type="submit">Due done</button></form>{{end}}
         <form class="inline" method="post" action="/admin/crm/{{.Contact.ID}}/won"><input type="hidden" name="next" value="/admin/crm/{{.Contact.ID}}"><button type="submit">Won</button></form>
         <form class="inline" method="post" action="/admin/crm/{{.Contact.ID}}/nurture"><input type="hidden" name="next" value="/admin/crm/{{.Contact.ID}}"><button class="ghost" type="submit">Nurture</button></form>
         <form class="inline" method="post" action="/admin/crm/{{.Contact.ID}}/lost"><input type="hidden" name="next" value="/admin/crm/{{.Contact.ID}}"><button class="ghost" type="submit">Lost</button></form>
@@ -144,7 +144,7 @@
           </div>
           <div class="row-actions">
             <a class="ghost" href="/admin/crm/{{.ID}}">Open</a>
-            {{if .HasDue}}<form class="inline" method="post" action="/admin/crm/{{.ID}}/clear-due"><button type="submit">Due done</button></form>{{end}}
+            {{if .HasDue}}<form class="inline close-form" method="post" action="/admin/crm/{{.ID}}/clear-due"><input name="note" maxlength="400" placeholder="Optional note"><button type="submit">Due done</button></form>{{end}}
             <form class="inline" method="post" action="/admin/crm/{{.ID}}/won"><button type="submit">Won</button></form>
             <form class="inline" method="post" action="/admin/crm/{{.ID}}/nurture"><button class="ghost" type="submit">Nurture</button></form>
             <form class="inline" method="post" action="/admin/crm/{{.ID}}/lost"><button class="ghost" type="submit">Lost</button></form>

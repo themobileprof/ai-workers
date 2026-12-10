@@ -270,7 +270,7 @@ func (s *Server) crmLogPOST(w http.ResponseWriter, r *http.Request) {
 		})
 	}
 	if formYes(r.FormValue("clear_due")) {
-		if err := s.store.ClearCRMDue(r.Context(), c.ID); err != nil {
+		if err := s.store.ClearCRMDue(r.Context(), c.ID, formCloseNote(r)); err != nil {
 			s.render(w, "crm", s.crmPersonView(r, u, c, err.Error(), ""))
 			return
 		}
@@ -319,7 +319,7 @@ func (s *Server) crmClearDuePOST(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	if err := s.store.ClearCRMDue(r.Context(), c.ID); err != nil {
+	if err := s.store.ClearCRMDue(r.Context(), c.ID, formCloseNote(r)); err != nil {
 		s.render(w, "crm", s.crmPersonView(r, u, c, err.Error(), ""))
 		return
 	}
@@ -402,7 +402,7 @@ func (s *Server) applyCRMResponse(ctx context.Context, req contract.Request, res
 		return
 	}
 	if wantClear {
-		_ = s.store.ClearCRMDue(ctx, contactID)
+		_ = s.store.ClearCRMDue(ctx, contactID, "")
 		sd["crm_contact_id"] = contactID
 		return
 	}

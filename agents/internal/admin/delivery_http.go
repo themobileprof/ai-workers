@@ -240,6 +240,9 @@ func (s *Server) deliveryItemStamp(status string) http.HandlerFunc {
 			err2 = s.store.PromoteWorkItem(r.Context(), id)
 		} else {
 			err2 = s.store.SetWorkItemStatus(r.Context(), id, status)
+			if err2 == nil {
+				_ = s.store.InsertCloseNote(r.Context(), "task_"+status, id, 0, u.ID, formCloseNote(r))
+			}
 		}
 		if err2 != nil {
 			s.render(w, "delivery", s.deliveryView(r, u, err2.Error(), ""))

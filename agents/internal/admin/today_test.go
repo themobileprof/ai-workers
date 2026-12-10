@@ -23,7 +23,7 @@ func TestBuildTodayCardsOrder(t *testing.T) {
 		Kind: "training", StartsOn: time.Now().Add(24 * time.Hour), Status: "planned",
 	}}
 	intents := []FeatureIntent{{ID: 2, Name: "Forum host", Description: "IGetBelle community", Status: "wanted"}}
-	cards := buildTodayCards(co, projects, events, nil, jobs, nil, intents)
+	cards := buildTodayCards(co, projects, events, nil, jobs, nil, intents, nil, nil)
 	if len(cards) < 3 {
 		t.Fatalf("cards %d", len(cards))
 	}

@@ -435,7 +435,7 @@ func (s *Store) SetCRMStage(ctx context.Context, id int64, stage string) error {
 	return nil
 }
 
-func (s *Store) ClearCRMDue(ctx context.Context, id int64) error {
+func (s *Store) ClearCRMDue(ctx context.Context, id int64, note string) error {
 	if id == 0 {
 		return errors.New("contact not found")
 	}
@@ -446,7 +446,13 @@ func (s *Store) ClearCRMDue(ctx context.Context, id int64) error {
 	if tag.RowsAffected() == 0 {
 		return errors.New("contact not found")
 	}
-	_ = s.InsertCRMEvent(ctx, CRMEvent{ContactID: id, Channel: "desk", Direction: "note", Summary: "Cleared from morning ping"})
+	note = strings.TrimSpace(note)
+	summary := "Cleared from morning ping"
+	if note != "" {
+		summary = "Due done"
+	}
+	_ = s.InsertCRMEvent(ctx, CRMEvent{ContactID: id, Channel: "desk", Direction: "note", Summary: summary, Body: note})
+	_ = s.InsertCloseNote(ctx, "crm_due", id, 0, 0, note)
 	return nil
 }
 

@@ -87,7 +87,8 @@
           </div>
         </form>
         <div class="actions">
-          <form class="inline" method="post" action="/admin/desks/{{.Desk.Slug}}/jobs/{{.Job.ID}}/accept">
+          <form class="inline close-form" method="post" action="/admin/desks/{{.Desk.Slug}}/jobs/{{.Job.ID}}/accept">
+            <input name="note" maxlength="400" placeholder="Optional accept note">
             <button type="submit">Accept</button>
           </form>
           <form method="post" action="/admin/desks/{{.Desk.Slug}}/jobs/{{.Job.ID}}/reject" class="turn-away">

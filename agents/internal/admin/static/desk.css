@@ -1298,9 +1298,38 @@ body[data-room="docs"] .playbook {
   flex-direction: column;
   gap: 0.4rem;
   align-items: stretch;
-  min-width: 6.5rem;
+  min-width: 8.5rem;
 }
 .today-card-actions form { margin: 0; }
+.close-form {
+  display: grid;
+  gap: 0.35rem;
+}
+.close-form input[type="text"],
+.close-form input:not([type]),
+.close-form input[name="note"],
+.close-form input[name="reason"] {
+  width: 100%;
+  min-width: 8rem;
+  border: 1px solid var(--line);
+  border-radius: 0.45rem;
+  padding: 0.4rem 0.55rem;
+  font: 500 0.82rem/1.3 "Manrope", sans-serif;
+  background: #fff;
+  color: var(--ink);
+}
+.loop-items {
+  margin: 0.55rem 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.25rem;
+}
+.loop-items li {
+  font-size: 0.86rem;
+  color: var(--muted);
+}
+.loop-items a { color: var(--brass); text-decoration: none; }
 .today-card-actions .ghost,
 a.ghost {
   text-align: center;
