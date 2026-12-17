@@ -53,7 +53,7 @@ SMTP host in the credential (not in git as a secret): `smtppro.zoho.com:465` SSL
 | `n8n/workflows/smoke-paystack.json` | `smkPaystackHttp01` | no | GET Paystack `/balance` (needs `PAYSTACK_SECRET_KEY`; does not charge) |
 | `n8n/workflows/crm-upsert.json` | `crmUpsertCont0001` | yes (sub-workflow) | Upsert a Books customer from `record_lead`. Must be published — Execute Workflow cannot call an inactive child. |
 | `n8n/workflows/books-write.json` | `booksWriteDoc0001` | yes (sub-workflow + Go webhook) | Zoho Books client: tax_id, expense, bill, invoice + Paystack request, lookup. WhatsApp Execute Workflow and Go `POST http://n8n:5678/webhook/books-write`. Not public (Caddy 404). Must be published. |
-| `n8n/workflows/paystack-paid.json` | `paystackPaid000001` | yes | Paystack webhook → verify → Zoho `customerpayments` |
+| `n8n/workflows/paystack-paid.json` | `paystackPaid000001` | yes | Paystack webhook → Zoho `customerpayments`, and IGetBelle `igb_` charges forwarded to the API |
 | `n8n/workflows/pm-notes.json` | `pmNotesFathom00001` | yes | Fathom webhook → HMAC → Delivery proposed plan (Accept on desk). Known CRM invitee + bet in title → call event, no send |
 | `n8n/workflows/smoke-delivery.json` | `smkDlvrHttp00001` | no | Manual POST delivery worker (meeting notes; must not write tasks) |
 | `n8n/workflows/smoke-files.json` | `smkFilesHttp00001` | no | Manual POST files worker (classify; must not write Drive) |
@@ -147,8 +147,9 @@ The Cloud API number is the customer line. Do not allowlist staff phones on it. 
 Paystack is the collector because Payment Requests are real AR objects (customer, line items, `offline_reference`, `charge.success` / `paymentrequest.success`) and NGN/NIBSS rails are first-class. Flutterwave is stronger for multi-country checkout, weaker for invoice reconciliation against Books. Do not run both.
 
 - Secret key lives in the VM `.env` as `PAYSTACK_SECRET_KEY` (n8n container only). Start with `sk_test_`. Never git. Never the Go worker.
-- Dashboard webhook (production, not test Listen): `https://workers.themobileprof.com/webhook/paystack-paid`. Caddy already sends `/webhook*` to n8n. Publish **Paystack paid** (`paystackPaid000001`).
+- Dashboard webhook (production, not test Listen): `https://workers.themobileprof.com/webhook/paystack-paid`. Caddy already sends `/webhook*` to n8n. Publish **Paystack paid** (`paystackPaid000001`). Paystack allows one webhook on this account. Do not point it at IGetBelle.
 - n8n does **not** trust the webhook body. It re-queries `GET /transaction/verify/:reference` or `GET /paymentrequest/verify/:code`, then `POST /books/v3/customerpayments` against the Zoho invoice in Paystack metadata (`zoho_invoice_id`). Amount applied is `min(verified NGN, invoice.balance)`.
+- IGetBelle Premium uses the same secret. Those charges are tagged `metadata.product = igetbelle` and `reference` starts with `igb_`. **Paystack paid** skips Zoho for them and POSTs the charge to `https://api.momlaunchpad.com/api/webhooks/paystack` (override with `IGETBELLE_PAYSTACK_WEBHOOK`) with header `X-Igetbelle-Forward` set to `PAYSTACK_SECRET_KEY`. IGetBelle accepts that header or a real Paystack signature, then verifies the reference with Paystack before turning Premium on. When IGetBelle has its own Paystack account, move the secret and point that account's webhook at the API. Leave this webhook on Zoho.
 - Optional desk setting `zoho.deposit_to_account_id` (a **Bank** account in Books, not Petty Cash). If unset, Zoho uses its default deposit account. Amend on **Desk → Defaults**.
 - Specimen: `/accounts Invoice Apex 250000 NGN for a 30-day pilot` (email optional if Apex is already in Books).
 - Smoke: **Smoke: Paystack** is a balance GET. It must not create a charge.

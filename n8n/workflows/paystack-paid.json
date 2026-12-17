@@ -26,7 +26,7 @@
     },
     {
       "parameters": {
-        "jsCode": "\nconst raw = $input.first().json || {};\nconst body = (raw.body && raw.event == null) ? raw.body : raw;\nconst event = String(body.event || '');\nconst data = body.data || {};\nconst allowed = event === 'charge.success' || event === 'paymentrequest.success';\nif (!allowed) {\n  return [];\n}\nlet verify_url = '';\nlet kind = '';\nif (event === 'charge.success') {\n  const ref = String(data.reference || '').trim();\n  if (!ref) return [];\n  kind = 'transaction';\n  verify_url = 'https://api.paystack.co/transaction/verify/' + encodeURIComponent(ref);\n} else {\n  const code = String(data.request_code || data.id || '').trim();\n  if (!code) return [];\n  kind = 'paymentrequest';\n  verify_url = 'https://api.paystack.co/paymentrequest/verify/' + encodeURIComponent(code);\n}\nreturn [{ json: { event, kind, verify_url, hint_invoice_id: String((data.metadata && data.metadata.zoho_invoice_id) || '') } }];\n"
+        "jsCode": "\nconst raw = $input.first().json || {};\nconst body = (raw.body && raw.event == null) ? raw.body : raw;\nconst event = String(body.event || '');\nconst data = body.data || {};\nconst meta = data.metadata || {};\nconst product = String(meta.product || '');\nconst refEarly = String(data.reference || '');\nif (product === 'igetbelle' || refEarly.slice(0, 4) === 'igb_') {\n  return [];\n}\nconst allowed = event === 'charge.success' || event === 'paymentrequest.success';\nif (!allowed) {\n  return [];\n}\nlet verify_url = '';\nlet kind = '';\nif (event === 'charge.success') {\n  const ref = String(data.reference || '').trim();\n  if (!ref) return [];\n  kind = 'transaction';\n  verify_url = 'https://api.paystack.co/transaction/verify/' + encodeURIComponent(ref);\n} else {\n  const code = String(data.request_code || data.id || '').trim();\n  if (!code) return [];\n  kind = 'paymentrequest';\n  verify_url = 'https://api.paystack.co/paymentrequest/verify/' + encodeURIComponent(code);\n}\nreturn [{ json: { event, kind, verify_url, hint_invoice_id: String((data.metadata && data.metadata.zoho_invoice_id) || '') } }];\n"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -216,6 +216,50 @@
       ],
       "id": "pskPaid0000000000done0001",
       "name": "Payment booked"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst raw = $input.first().json || {};\nconst body = (raw.body && raw.event == null) ? raw.body : raw;\nconst event = String(body.event || '');\nconst data = body.data || {};\nconst meta = data.metadata || {};\nconst ref = String(data.reference || '').trim();\nconst product = String(meta.product || '');\nconst ours = product === 'igetbelle' || ref.slice(0, 4) === 'igb_';\nif (event !== 'charge.success' || !ours || !ref) return [];\nconst payload = JSON.stringify({ event: 'charge.success', data: { reference: ref, metadata: { product: 'igetbelle' } } });\nconst url = String($env.IGETBELLE_PAYSTACK_WEBHOOK || 'https://api.momlaunchpad.com/api/webhooks/paystack').trim();\nreturn [{ json: { payload, url, reference: ref } }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        220
+      ],
+      "id": "pskPaid0000000000igb00001",
+      "name": "IGetBelle charge"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.url }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Igetbelle-Forward",
+              "value": "={{ $env.PAYSTACK_SECRET_KEY }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={{ $json.payload }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        520,
+        220
+      ],
+      "id": "pskPaid0000000000igbhttp01",
+      "name": "Forward to IGetBelle",
+      "onError": "continueRegularOutput"
     }
   ],
   "connections": {
@@ -224,6 +268,11 @@
         [
           {
             "node": "Parse event",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "IGetBelle charge",
             "type": "main",
             "index": 0
           }
@@ -301,6 +350,17 @@
         [
           {
             "node": "POST customer payment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IGetBelle charge": {
+      "main": [
+        [
+          {
+            "node": "Forward to IGetBelle",
             "type": "main",
             "index": 0
           }

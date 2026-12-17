@@ -39,7 +39,7 @@ Secrets stay in the VM `.env` or n8n Credentials, never git. Accounts / Books / 
 - **Id:** `paystack`
 - **URL:** https://paystack.com/
 - **Role:** Collect invoice payments (Payment Request). Webhook verifies then n8n books customerpayments in Zoho.
-- **Where:** n8n only. Webhook https://workers.themobileprof.com/webhook/paystack-paid. Deposit account id on the desk.
+- **Where:** n8n owns the one Paystack webhook, https://workers.themobileprof.com/webhook/paystack-paid. Zoho invoices stay here. IGetBelle charges (`product=igetbelle`, reference `igb_`) are forwarded to the IGetBelle API. Deposit account id on the desk.
 - **Secrets:** `PAYSTACK_SECRET_KEY` on the VM `.env` → n8n container. Never git. Never the Go worker.
 - **Env:** `PAYSTACK_SECRET_KEY`
 - **Desk keys:** `paystack.currency`, `zoho.deposit_to_account_id`
