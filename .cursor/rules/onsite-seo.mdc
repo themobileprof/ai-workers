@@ -14,7 +14,7 @@ Legal name: **TheMobileProf Technologies**. Bets (Academy, HomeGauge, …) are p
 
 The **visible page** (H1, headings, body, buttons) is truth. Title tags and meta are chrome — a designer may never have seen them. Role **gap** = said on the page, missing from the title. Role **brochure** = title/meta only; do not treat it as the topic. Role **cannibal** = the same visible phrase is strong on two URLs.
 
-Keep **`TRAFFIC.md`** at the repo root. It names which URL owns which phrase, the ads landing, and the GA4 funnel events this site actually fires. Update it in the same diff as a new page or a new `gtag` event. Copy `.cursor/rules/traffic.mdc` from the office if it is missing.
+Keep **`TRAFFIC.md`** at the repo root. It names which URL owns which phrase, the cells (place × person × job), the first-party lead form, the ads landing, and the GA4 funnel events this site actually fires. Update it in the same diff as a new page, a form field, or a new `gtag` event. Copy `.cursor/rules/traffic.mdc` from the office if it is missing.
 
 Every content word in a proposed query must already appear on the page or the bet one-liner. If Ikeja is not on the page, do not add Ikeja. No competitor domains. No US queries. No invented impressions.
 
@@ -24,7 +24,8 @@ Every content word in a proposed query must already appear on the page or the be
 2. **FAQ** — questions a Lagos / West Africa searcher would type that the page already answers. Visible Q&A first, then FAQPage JSON-LD that matches.
 3. **Schema** — JSON-LD only for types the page supports. Organization is TheMobileProf Technologies unless the page names someone else. LocalBusiness / Course / Offer / FAQPage only from attested facts. Flag if GPTBot or Google-Extended is disallowed.
 4. **Onsite** — weave cite + FAQ + schema into the page. Visible copy first (H1, subheads, body, CTAs). Chrome second (title ≤60, meta ≤155) so the snippet matches the designed page.
-5. **Offsite** — listings and partners this company already knows. File those as ordinary Delivery tasks. Do not cold-email strangers or buy links.
+5. **Form** — the first-party fields in `TRAFFIC.md` (name, phone, place, role, need, unless that file lists a shorter set). Visible on the page, then `generate_lead` on submit. Keep the UTM query string. When that file has a WhatsApp number, open `wa.me` with the answers in the first message and fire `whatsapp_click` on the button. When the number is blank, mailto the info@ address already on the site.
+6. **Offsite** — listings and partners this company already knows. File those as ordinary Delivery tasks. Do not cold-email strangers or buy links.
 
 One primary phrase per URL. Supporting phrases sit under it. Keep negatives from the copy (not the lender, invitation-only, no public checkout).
 
@@ -34,3 +35,4 @@ One primary phrase per URL. Supporting phrases sit under it. Keep negatives from
 - Add products, cities, or promises the visible page does not already show.
 - Publish, merge, or send. Humans review the diff.
 - Treat Search Console / GA4 as a crawl. Those snapshots live on the office Defaults, not in this repo.
+- Embed a third-party form or a second analytics snippet. A Clarity script is allowed only when `TRAFFIC.md` already contains the project id.

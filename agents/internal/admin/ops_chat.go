@@ -8,6 +8,7 @@ import (
 	"io"
 	"log"
 	"net/http"
+	"strconv"
 	"strings"
 	"time"
 
@@ -168,6 +169,13 @@ func (s *Server) opsTurn(ctx context.Context, in opschat.Inbound) (string, error
 	}
 	if audit := s.maybeBooksWrite(ctx, dept, resp); audit != "" {
 		text = strings.TrimSpace(text + "\n\n" + audit)
+	}
+	if d.Action == "screenshot" {
+		href := opschat.DeskOrigin + "/admin/projects"
+		if id := int64Val(contract.ContextObject(req.ContextData)["project_id"]); id > 0 {
+			href = opschat.DeskOrigin + "/admin/projects/" + strconv.FormatInt(id, 10) + "?tab=seo"
+		}
+		text = strings.TrimSpace(text + "\n\nThat quote is the reading. Open the SEO tab only if you want to paste a Cells line from it: " + href)
 	}
 	if d.Action == "report" && in.HasDocument {
 		if extra := s.fileAlongReport(ctx, u, in, d, thread, projectSlug); extra != "" {

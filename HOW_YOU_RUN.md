@@ -115,9 +115,13 @@ There is no SEO clerk. `/seo` on ops Telegram says the worker is gone.
 
 Put the public URL and GitHub repo on the Card, then open that repo in Cursor. Copy `.cursor/rules/onsite-seo.mdc` and `.cursor/rules/traffic.mdc` from this office if they are missing, and set `alwaysApply: true` on `traffic.mdc` in the bet repo. Copy `TRAFFIC.md` to the **bet repo root**; the office skeleton is `agents/internal/admin/guide/TRAFFIC.md`.
 
-Fill Offer, the Search table (one primary phrase per URL), the Funnel line, and the ads landing from the **designed page**. Keep `TRAFFIC.md` in the **same git diff** as a new public URL or a new `gtag` event. Paste the Funnel line onto the Card (the SEO tab has the same field).
+Fill Offer, the Search table (one primary phrase per URL), the Cells line (place × person × job), the Lead fields, the Funnel line, and the ads landing from the **designed page**. Keep `TRAFFIC.md` in the **same git diff** as a new public URL, the first-party form, or a new `gtag` event. Paste the Funnel, Cells, and Lead lines onto the project SEO tab.
 
-Walk cite → FAQ → schema → title and meta from the visible page. The legal name in Organization schema is TheMobileProf Technologies unless the page already names someone else. Offsite listings you already have belong on Delivery as ordinary tasks. Do not invent ChatGPT citations.
+The form lives on the site. It collects name, phone, place, role, and what they need, then opens WhatsApp with those answers in the first message when `TRAFFIC.md` has the company number. When the number is blank, it opens mailto to the info@ address already on the site. Both inboxes already file CRM. The Growth clerk asks at most one missing cell fact and writes `Cell: place × role × job` on that person. A qualified conversation is the product-market fit signal: they named the job and a place or a role, and they asked for the next step. `generate_lead` and `whatsapp_click` are the steps below that. Add those events to the Funnel line only after the form and the button exist.
+
+Google Trends, Meta Ad Library, Keyword Planner, and a Clarity heatmap have no feed this office trusts. Send the screenshot on ops Telegram with the tool and the bet in the caption. The reply quotes only what is visible, and that quote is the reading. Open the project SEO tab only when you want to paste a Cells line from it. A bare photo stays a receipt. Social copy is also finished in that Telegram reply. The Growth book is for a deck you will paste into Slides, and for Search ads you will book or Place.
+
+Walk cite → FAQ → schema → title and meta → form from the visible page. The legal name in Organization schema is TheMobileProf Technologies unless the page already names someone else. Offsite listings you already have belong on Delivery as ordinary tasks. Do not invent ChatGPT citations. Cursor does not call keyword tools. Search Console and GA4 stay on Defaults.
 
 GA4 and Search Console **ids** live on Defaults → Traffic. Last-28-days snapshots arrive from n8n as `ga4-read`. This office does not push pull requests.
 

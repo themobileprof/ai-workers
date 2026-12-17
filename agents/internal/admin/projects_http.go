@@ -210,6 +210,11 @@ func (s *Server) projectFunnelPOST(w http.ResponseWriter, r *http.Request) {
 		s.render(w, "projects", s.projectView(r.Context(), u, p, roster, err.Error(), ""))
 		return
 	}
+	if err := s.store.SetProjectTraffic(r.Context(), p.ID, r.FormValue("cells"), r.FormValue("lead")); err != nil {
+		roster, _ := s.store.ListUsers(r.Context())
+		s.render(w, "projects", s.projectView(r.Context(), u, p, roster, err.Error(), ""))
+		return
+	}
 	http.Redirect(w, r, projectURL(p.ID, "seo", ""), http.StatusSeeOther)
 }
 

@@ -25,7 +25,7 @@ func CardBlob(v any) string {
 		return ""
 	}
 	var parts []string
-	for _, k := range []string{"one_liner", "hypothesis", "mission", "notes", "funnel_steps", "url", "name", "slug"} {
+	for _, k := range []string{"one_liner", "hypothesis", "mission", "notes", "funnel_steps", "cells", "lead_fields", "url", "name", "slug"} {
 		parts = append(parts, str(m[k]))
 	}
 	if raw := str(m["url"]); raw != "" {

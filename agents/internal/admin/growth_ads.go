@@ -197,7 +197,7 @@ func (s *Server) applyAdsResponse(ctx context.Context, req contract.Request, res
 	}
 	pack, _ = growth.GuardAds(pack, growth.CardBlob(map[string]any{
 		"one_liner": p.OneLiner, "hypothesis": p.Hypothesis, "mission": p.Mission,
-		"notes": p.Notes, "funnel_steps": p.FunnelSteps, "url": p.URL, "name": p.Name, "slug": p.Slug,
+		"notes": p.Notes, "funnel_steps": p.FunnelSteps, "cells": p.TrafficCells, "lead_fields": p.LeadFields, "url": p.URL, "name": p.Name, "slug": p.Slug,
 	}))
 	d := GrowthDeck{
 		Kind:         "ads",

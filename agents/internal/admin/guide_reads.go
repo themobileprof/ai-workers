@@ -26,7 +26,7 @@ func guideReads(kind string) []DeskLink {
 	case "seo":
 		out = append(out,
 			DeskLink{Href: "/admin/settings?tab=seo", Label: "Search Console / GA4", Why: "Property ids n8n uses for the daily pulls. ga4-read must be a Viewer on GA4 and a user on Search Console."},
-			DeskLink{Href: "/admin/projects", Label: "Projects", Why: "Public URL, GitHub repo, and Funnel line (TRAFFIC.md) on Card. Cursor opens that repo."},
+			DeskLink{Href: "/admin/projects", Label: "Projects", Why: "Public URL, GitHub repo, and the Funnel, Cells, and Lead lines from TRAFFIC.md. Cursor opens that repo. WhatsApp reads the same lines."},
 		)
 	case "growth":
 		out = append(out,

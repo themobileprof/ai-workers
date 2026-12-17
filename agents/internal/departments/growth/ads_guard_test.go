@@ -31,6 +31,19 @@ func TestGuardAdsDropsCitiesNotOnCard(t *testing.T) {
 	}
 }
 
+func TestCardBlobAllowsCellPlaces(t *testing.T) {
+	blob := CardBlob(map[string]any{
+		"one_liner": "Salaried Nigerian homebuyers get mortgage help.",
+		"cells":     "Ikeja × estate agent × inspection report",
+	})
+	if !CardAllows(blob, "Ikeja") {
+		t.Fatal("a place on the Cells line is on the Card")
+	}
+	if CardAllows(blob, "Abuja") {
+		t.Fatal("a place off the Cells line stays off the Card")
+	}
+}
+
 func TestCardAllowsEmptyBlobRejects(t *testing.T) {
 	if CardAllows("", "Lagos") {
 		t.Fatal("empty card must not allow a city")

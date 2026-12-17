@@ -1,9 +1,37 @@
 {{define "content"}}
 {{if .Desk}}
-<aside class="now" aria-label="What to do">
+<aside class="now flow-{{.Desk.Slug}}" aria-label="What to do">
   <div>
     <p class="do">{{.Desk.Title}} · {{statusCount .Jobs "proposed"}} waiting</p>
-    {{if .Job}}
+    {{if eq .Desk.Slug "accounts"}}
+    <h2>The Telegram reply already names the document.</h2>
+    <ol class="recipe">
+      <li>Send the photo or the text on ops Telegram with <code>/accounts</code>. The reply is the reading.</li>
+      <li>Open this job only to Accept the post to Books. Chat must not post.</li>
+      <li>This clerk does not compute VAT.</li>
+    </ol>
+    {{else if eq .Desk.Slug "product-dev"}}
+    <h2>The proposal is in the reply. The stage stamp is the Decide tab.</h2>
+    <ol class="recipe">
+      <li><code>/validate</code> returns the hypothesis, mission, or evidence in the chat.</li>
+      <li>Accept here only when those words should be written onto the Card.</li>
+      <li>GO, PIVOT, and KILL are Accept on the project Decide tab.</li>
+    </ol>
+    {{else if eq .Desk.Slug "growth"}}
+    <h2>Copy and a chart quote are finished in Telegram.</h2>
+    <ol class="recipe">
+      <li>Use this job when the reply was a deck or a Search pack.</li>
+      <li>Those do not fit a chat. Finish them on the Growth book: paste the deck, or book or Place the ads.</li>
+      <li>A screenshot quote does not need this job. Paste Cells on the SEO tab only if you want that place on the card.</li>
+    </ol>
+    {{else if eq .Desk.Slug "legal"}}
+    <h2>A long paper is hard to copy from a chat.</h2>
+    <ol class="recipe">
+      <li><code>/legal</code> can ask for the draft.</li>
+      <li>Read it here, where the whole text is on one page.</li>
+      <li>Accept, then copy it yourself. The clerk does not email the other party.</li>
+    </ol>
+    {{else if .Job}}
     <h2>Finish this job</h2>
     <ol class="recipe">
       <li>Read the worker’s reply on <strong>This job</strong>.</li>

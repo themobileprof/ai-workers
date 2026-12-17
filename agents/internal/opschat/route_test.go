@@ -73,6 +73,17 @@ func TestDecideReportOverridesStickyAndFile(t *testing.T) {
 	}
 }
 
+func TestDecideTrafficPhotoStartsGrowth(t *testing.T) {
+	d := Decide(Inbound{ChatID: "1", FromID: "1", HasPhoto: true, Text: "Google Trends for HomeGauge in Lagos"}, "accounts")
+	if d.Department != "growth" || d.Action != "screenshot" || !strings.Contains(d.Task, "HomeGauge") {
+		t.Fatalf("a tool shot starts on Telegram %+v", d)
+	}
+	d = Decide(Inbound{ChatID: "1", FromID: "1", HasPhoto: true, PhotoFileID: "x"}, "")
+	if d.Department != "accounts" || d.Action != "receipt" {
+		t.Fatalf("a bare photo stays a receipt %+v", d)
+	}
+}
+
 func TestDecidePhotoIsAccounts(t *testing.T) {
 	d := Decide(Inbound{ChatID: "1", FromID: "1", HasPhoto: true, PhotoFileID: "x"}, "")
 	if d.Department != "accounts" {

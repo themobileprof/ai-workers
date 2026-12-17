@@ -92,6 +92,100 @@ func TestWhatsAppFrontDeskUsesSalesOverlay(t *testing.T) {
 	if !strings.Contains(system, "Switch only when they clearly named a different product") {
 		t.Fatal("sticky product until they name another")
 	}
+	if !strings.Contains(system, "one missing fact") || !strings.Contains(system, "Cell:") {
+		t.Fatal("WhatsApp must collect the cell and file it")
+	}
+}
+
+func TestTrafficShotBeatsAnAdsSession(t *testing.T) {
+	var system string
+	resp, err := Handle(context.Background(), stubLLM{
+		text:   `{"status":"success","output_text":"The chart shows Lagos above Abuja. The date range is cut off.","structured_data":{}}`,
+		system: &system,
+	}, contract.Request{
+		TaskDescription: "Google Ads keyword planner for HomeGauge",
+		ContextData:     []byte(`{"channel":"desk","action":"screenshot","image_base64":"iVBORw0KGgo="}`),
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(system, "cut off") {
+		t.Fatal("screenshot reading must quote only the picture")
+	}
+	if resp.StructuredData["task_type"] != "traffic_screenshot" || resp.StructuredData["cannot_spend"] != true {
+		t.Fatalf("%+v", resp.StructuredData)
+	}
+}
+
+func TestTelegramScreenshotStartsTheReading(t *testing.T) {
+	var system string
+	resp, err := Handle(context.Background(), stubLLM{
+		text:   `{"status":"success","output_text":"Lagos is above Abuja. The date range is on the screen.","structured_data":{}}`,
+		system: &system,
+	}, contract.Request{
+		TaskDescription: "Google Trends for HomeGauge in Lagos",
+		ContextData:     []byte(`{"channel":"telegram","action":"screenshot","image_base64":"iVBORw0KGgo="}`),
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(system, "ops Telegram") || resp.StructuredData["task_type"] != "traffic_screenshot" {
+		t.Fatalf("telegram may start the reading %+v", resp.StructuredData)
+	}
+	if resp.StructuredData["save_deck"] != false {
+		t.Fatal("a screenshot must not open a deck")
+	}
+}
+
+func TestTelegramPlannerShotIsNotADeskReading(t *testing.T) {
+	var system string
+	_, err := Handle(context.Background(), stubLLM{
+		text:   `{"status":"success","output_text":"Headline draft.","structured_data":{"task_type":"ads"}}`,
+		system: &system,
+	}, contract.Request{
+		TaskDescription: "Google Ads keyword planner for HomeGauge",
+		ContextData:     []byte(`{"channel":"telegram","action":"ads","image_base64":"iVBORw0KGgo="}`),
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(system, "no feed the office") {
+		t.Fatal("ops Telegram does not read tool screenshots")
+	}
+}
+
+func TestTrendsCopyWithoutAPictureStaysGrowth(t *testing.T) {
+	var system string
+	_, err := Handle(context.Background(), stubLLM{
+		text:   `{"status":"success","output_text":"Lagos builders are hiring.","structured_data":{"task_type":"marketing"}}`,
+		system: &system,
+	}, contract.Request{
+		TaskDescription: "Write a LinkedIn post about market trends in Lagos",
+		ContextData:     []byte(`{"channel":"telegram"}`),
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(system, "no feed the office") {
+		t.Fatal("copy about trends is not a screenshot")
+	}
+}
+
+func TestCustomerTrendsPhotoStaysSales(t *testing.T) {
+	var system string
+	_, err := Handle(context.Background(), stubLLM{
+		text:   `{"status":"success","output_text":"Thanks, what should I look at?","structured_data":{"task_type":"sales_support"}}`,
+		system: &system,
+	}, contract.Request{
+		TaskDescription: "I saw google trends for mortgage",
+		ContextData:     []byte(`{"channel":"whatsapp"}`),
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(system, "front desk") || strings.Contains(system, "no feed the office") {
+		t.Fatal("a customer photo stays on the front desk")
+	}
 }
 
 func TestDeckInfer(t *testing.T) {

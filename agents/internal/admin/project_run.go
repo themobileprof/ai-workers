@@ -151,7 +151,7 @@ func projectRun(in runInput) []RunStep {
 	seo := RunStep{
 		ID: "seo", Kind: "As needed", Title: "Name the public page in Cursor",
 		Why:  "Onsite SEO is Cursor in the bet repo. Walk cite, FAQ, schema, then title/meta from the designed page.",
-		How:  []string{"Put the public URL and GitHub repo on Card.", "Open that repo in Cursor. Copy .cursor/rules/onsite-seo.mdc and traffic.mdc if they are missing. Copy TRAFFIC.md to the repo root.", "Paste the Funnel line from TRAFFIC.md onto Card. Offsite listings you already have: add a Delivery task."},
+		How:  []string{"Put the public URL and GitHub repo on Card.", "Open that repo in Cursor. Copy .cursor/rules/onsite-seo.mdc and traffic.mdc if they are missing. Copy TRAFFIC.md to the repo root.", "Paste the Funnel, Cells, and Lead lines from TRAFFIC.md onto the SEO tab. The form opens WhatsApp; the clerk files the cell on CRM."},
 		Href: "/admin/docs/seo", Button: "Open SEO sheet",
 		Help: "Onsite SEO for " + name,
 		Done: strings.TrimSpace(p.URL) != "" && strings.TrimSpace(p.GitRepo) != "",

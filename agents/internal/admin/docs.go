@@ -204,7 +204,7 @@ var docCatalog = []DocMeta{
 		Kind:     "player",
 		Path:     "Cursor in the bet repo",
 		Wire:     "live",
-		Summary:  "Onsite SEO is Cursor in the public site repo. Copy .cursor/rules/onsite-seo.mdc and traffic.mdc. TRAFFIC.md at the repo root coordinates phrases, the ads landing, and GA4 funnel events. Walk cite → FAQ → schema → title/meta from the designed page. Offsite listings are Delivery tasks. Search Console and GA4 last-28-days still arrive from n8n. There is no SEO worker.",
+		Summary:  "Onsite SEO is Cursor in the public site repo. Copy .cursor/rules/onsite-seo.mdc and traffic.mdc. TRAFFIC.md at the repo root coordinates phrases, cells, the first-party form, the ads landing, and GA4 funnel events. Paste Funnel, Cells, and Lead onto the SEO tab so the WhatsApp clerk and Search ads share them. Walk cite → FAQ → schema → title/meta → form from the designed page. Offsite listings are Delivery tasks. Search Console and GA4 last-28-days still arrive from n8n. There is no SEO worker.",
 		Prefixes: []string{"Cursor", "project SEO tab"},
 	},
 	{

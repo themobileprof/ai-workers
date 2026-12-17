@@ -261,6 +261,7 @@ func (s *Server) Register(mux *http.ServeMux) {
 	mux.HandleFunc("GET /site/seo/{token}", s.seoPackGone)
 	mux.HandleFunc("GET /admin/growth", s.growthGET)
 	mux.HandleFunc("POST /admin/growth/ask", s.growthAskPOST)
+	mux.HandleFunc("POST /admin/growth/screenshot", s.growthScreenshotPOST)
 	mux.HandleFunc("GET /admin/growth/{id}/pack.md", s.growthPackDownload)
 	mux.HandleFunc("POST /admin/growth/{id}/approve", s.growthStamp("approved"))
 	mux.HandleFunc("POST /admin/growth/{id}/reject", s.growthStamp("rejected"))

@@ -4,6 +4,8 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+
+	"github.com/samuel/ai-workers/agents/internal/departments/growth"
 )
 
 const (
@@ -84,7 +86,7 @@ func Decide(in Inbound, currentDesk string) Decision {
 		return Decision{Kind: KindHelp}
 	}
 	if seoGoneRe.MatchString(text) {
-		return Decision{Kind: KindNote, Reply: "Onsite SEO is Cursor in the bet repo. Copy .cursor/rules/onsite-seo.mdc and traffic.mdc, keep TRAFFIC.md at the repo root, and walk cite → FAQ → schema → title/meta from the designed page. Offsite listings are Delivery tasks you add. Search Console and GA4 still land on Defaults. There is no SEO worker."}
+		return Decision{Kind: KindNote, Reply: "Onsite SEO is Cursor in the bet repo. Copy .cursor/rules/onsite-seo.mdc and traffic.mdc, keep TRAFFIC.md at the repo root, and walk cite → FAQ → schema → title/meta → form from the designed page. Paste Funnel, Cells, and Lead onto the SEO tab so WhatsApp and Search ads share them. Offsite listings are Delivery tasks you add. Search Console and GA4 still land on Defaults. There is no SEO worker."}
 	}
 	if act := outboxAction(text); act != "" {
 		return Decision{Kind: KindOutbox, Action: act}
@@ -137,6 +139,9 @@ func Decide(in Inbound, currentDesk string) Decision {
 			task = text
 		}
 		return Decision{Kind: KindWork, Task: task}
+	}
+	if in.HasPhoto && growth.TrafficShot(text) {
+		return Decision{Kind: KindWork, Department: "growth", Task: text, Action: "screenshot"}
 	}
 	if in.HasPhoto {
 		task := text

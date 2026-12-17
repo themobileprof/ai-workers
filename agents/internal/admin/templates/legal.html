@@ -1,13 +1,9 @@
 {{define "content"}}
-<aside class="now" aria-label="What to do">
+<aside class="now flow-paper" aria-label="What to do">
   <div>
-    <p class="do">Legal · {{statusCount .Drafts "proposed"}} waiting</p>
-    <h2>Read, then Accept or Turn away</h2>
-    <ol class="recipe">
-      <li>Open <strong>Proposed</strong> and read the draft.</li>
-      <li>Click <strong>Accept</strong> if it is right, or <strong>Turn away</strong>.</li>
-      <li>Copy the accepted text yourself. This page does not email anyone. <code>/approve</code> is not this.</li>
-    </ol>
+    <p class="do">Legal · {{statusCount .Drafts "proposed"}} on the desk</p>
+    <h2>Read the paper here. A chat bubble is a poor copy of it.</h2>
+    <p>You can ask with <code>/legal</code> on ops Telegram. The full text is on this page. Accept, then copy it yourself. This page does not email anyone.</p>
     {{template "page-reads" (guideReads "legal")}}
   </div>
   <div class="actions now-go">

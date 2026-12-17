@@ -1213,6 +1213,34 @@ body.room::before {
 body.room .sky-glow {
   background: radial-gradient(ellipse at center, color-mix(in srgb, var(--room) 32%, transparent), transparent 70%);
 }
+.lanes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.85rem;
+  margin: 0 0 1.25rem;
+}
+.lane {
+  padding: 1rem 1.05rem 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.9rem;
+  background: var(--panel);
+  min-width: 0;
+}
+.lane h2 {
+  font-family: Fraunces, Georgia, serif;
+  font-weight: 500;
+  font-size: 1.35rem;
+  line-height: 1.15;
+  margin: 0 0 0.45rem;
+}
+.lane p { margin: 0.35rem 0 0; }
+.lane .settings { margin: 0.4rem 0 0; }
+.lane .settings input,
+.lane .settings select { max-width: 100%; width: 100%; }
+.lane-shot { background: #fff8ee; border-color: rgba(212, 137, 42, 0.45); }
+@media (max-width: 960px) {
+  .lanes { grid-template-columns: 1fr; }
+}
 body[data-room="home"] { --room: #1aa6a0; }
 body[data-room="projects"] { --room: #d4892a; }
 body[data-room="users"] { --room: #d97855; }
@@ -1225,7 +1253,27 @@ body[data-room="docs"] { --room: #8b7355; }
 body[data-room="settings"] { --room: #5f7d8b; }
 body[data-room="guide"] { --room: #1aa6a0; }
 body[data-room="flows"] { --room: #1aa6a0; }
+body[data-room="growth"] { --room: #0f7f8f; }
+body[data-room="crm"] { --room: #3d7ecf; }
+body[data-room="grants"] { --room: #d4892a; }
 body[data-room^="desk"] { --room: #e06b3f; }
+body[data-room="desk-accounts"] { --room: #1f9a6c; }
+body[data-room="desk-growth"] { --room: #0f7f8f; }
+body[data-room="desk-legal"] { --room: #b08948; }
+body[data-room="desk-product-dev"] { --room: #5c6bc0; }
+body[data-room="legal"] .flow-paper {
+  background: #fff8ee;
+  border-left-width: 0;
+  border-top: 8px solid #b08948;
+}
+body[data-room="files"] .flow-inbox {
+  border-style: dashed;
+  background: repeating-linear-gradient(-45deg, transparent, transparent 8px, rgba(154, 132, 82, 0.06) 8px, rgba(154, 132, 82, 0.06) 9px);
+}
+body[data-room="delivery"] .flow-day h2 { font-family: Fraunces, Georgia, serif; font-style: italic; font-weight: 500; }
+body[data-room="community"] .flow-rooms { border-radius: 1.6rem; }
+body[data-room="crm"] .flow-story { border-left-width: 0; border-bottom: 4px solid var(--room); }
+body[data-room="grants"] .flow-dates h2 { font-family: Fraunces, Georgia, serif; font-weight: 500; }
 body[data-room="legal"] .proposal,
 body[data-room="legal"] .folio {
   background: #fff8ee;

@@ -1,13 +1,9 @@
 {{define "content"}}
-<aside class="now" aria-label="What to do">
+<aside class="now flow-inbox" aria-label="What to do">
   <div>
-    <p class="do">Files · {{statusCount .Filings "proposed"}} waiting</p>
-    <h2>Catalog match files itself</h2>
-    <ol class="recipe">
-      <li>Send the file on ops Telegram (<code>/file</code>, or drop a PDF). The clerk picks a project folder from the catalog.</li>
-      <li>A catalog match files itself. Odd paths stay on <strong>Proposed</strong> — Accept or Turn away.</li>
-      <li>Chat never writes Drive. Paste the Shared Drive id on Defaults first.</li>
-    </ol>
+    <p class="do">Files · {{statusCount .Filings "proposed"}} odd paths</p>
+    <h2>A known folder is finished when you send the file.</h2>
+    <p>Send <code>/file</code> or drop a PDF on ops Telegram. A catalog match writes Drive and you are done. This page is only a path the clerk would not choose alone. Accept it or turn it away.</p>
     {{template "page-reads" (guideReads "files")}}
   </div>
   <div class="actions now-go">

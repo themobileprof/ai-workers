@@ -532,6 +532,9 @@ func (s *Server) FileInboundJob(ctx context.Context, dept string, req contract.R
 	if resp.OutputText != "" {
 		_, _ = s.store.InsertJobMessage(ctx, JobMessage{JobID: job.ID, AuthorKind: "worker", Body: resp.OutputText})
 	}
+	if resp.StructuredData != nil {
+		resp.StructuredData["job_id"] = job.ID
+	}
 	s.openStaffEpisode(ctx, job, req, resp)
 }
 

@@ -1,14 +1,10 @@
 {{define "content"}}
 {{if .Contact}}
-<aside class="now" aria-label="What to do">
+<aside class="now flow-story" aria-label="What to do">
   <div>
     <p class="do">{{.Contact.Stage}}{{if .Contact.Offer}} · {{.Contact.Offer}}{{end}}</p>
     <h2>{{.Contact.Name}}</h2>
-    <ol class="recipe">
-      <li>Read the timeline. Email, WhatsApp, and calls land here. Nothing is sent from this page.</li>
-      <li>Log a call or a note. Set the next human step and a later By date if there is one. <code>/crm follow up</code> proposes the next step from this story.</li>
-      <li><strong>Due done</strong> takes them off the 08:30 card without changing stage. <strong>Won</strong> keeps them for a later upsell. <strong>Lost</strong> closes. <strong>Nurture</strong> waits and also leaves the ping.</li>
-    </ol>
+    <p>WhatsApp, info@, and a logged call already write this timeline. Log a call or a note when the desk heard something chat did not. Nothing is sent from this page. <code>/crm follow up</code> proposes the next step. Due done clears the morning ping. Won, Lost, and Nurture change the stage.</p>
     {{template "page-reads" (guideReads "crm")}}
     <p><a class="quiet" href="/admin/crm">Back to CRM</a></p>
   </div>

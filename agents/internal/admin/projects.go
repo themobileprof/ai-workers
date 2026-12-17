@@ -24,20 +24,23 @@ type Project struct {
 	URL         string
 	GitRepo     string
 	FunnelSteps string
-	AdsMode     string
-	AdsSegments string
-	Notes       string
-	Hypothesis  string
-	Mission     string
-	MissionDue  string
-	BurnNGN     string
-	Journey     string
-	Gate        string
-	Proposal    *Proposal
-	Members     []ProjectMember
-	NextEvent   *ProjectEvent
-	CreatedAt   time.Time
-	UpdatedAt   time.Time
+	// TrafficCells is place × person × job, pasted from TRAFFIC.md. LeadFields is the first-party form.
+	TrafficCells string
+	LeadFields   string
+	AdsMode      string
+	AdsSegments  string
+	Notes        string
+	Hypothesis   string
+	Mission      string
+	MissionDue   string
+	BurnNGN      string
+	Journey      string
+	Gate         string
+	Proposal     *Proposal
+	Members      []ProjectMember
+	NextEvent    *ProjectEvent
+	CreatedAt    time.Time
+	UpdatedAt    time.Time
 }
 
 // Proposal is an uncommitted placement. Only a human Accept/Amend writes the stamp.
@@ -174,6 +177,8 @@ ALTER TABLE projects ADD COLUMN IF NOT EXISTS mission_due DATE;
 ALTER TABLE projects ADD COLUMN IF NOT EXISTS burn_ngn TEXT NOT NULL DEFAULT '';
 ALTER TABLE projects ADD COLUMN IF NOT EXISTS git_repo TEXT NOT NULL DEFAULT '';
 ALTER TABLE projects ADD COLUMN IF NOT EXISTS funnel_steps TEXT NOT NULL DEFAULT '';
+ALTER TABLE projects ADD COLUMN IF NOT EXISTS traffic_cells TEXT NOT NULL DEFAULT '';
+ALTER TABLE projects ADD COLUMN IF NOT EXISTS lead_fields TEXT NOT NULL DEFAULT '';
 ALTER TABLE projects ADD COLUMN IF NOT EXISTS ads_mode TEXT NOT NULL DEFAULT 'discovery';
 ALTER TABLE projects ADD COLUMN IF NOT EXISTS ads_segments TEXT NOT NULL DEFAULT '';
 ALTER TABLE projects ADD COLUMN IF NOT EXISTS company_slug TEXT NOT NULL DEFAULT 'tmp';
@@ -240,6 +245,7 @@ const projectSelectCols = `
 id, name, slug, one_liner, stage, url, notes, journey, gate, proposal, created_at, updated_at,
 COALESCE(hypothesis, ''), COALESCE(mission, ''), COALESCE(to_char(mission_due, 'YYYY-MM-DD'), ''), COALESCE(burn_ngn, ''),
 COALESCE(git_repo, ''), COALESCE(funnel_steps, ''),
+COALESCE(traffic_cells, ''), COALESCE(lead_fields, ''),
 COALESCE(NULLIF(ads_mode, ''), 'discovery'), COALESCE(ads_segments, ''),
 COALESCE(NULLIF(company_slug, ''), 'tmp')
 `
@@ -335,7 +341,7 @@ func scanProject(row projectScanner) (Project, error) {
 	var p Project
 	var raw []byte
 	err := row.Scan(&p.ID, &p.Name, &p.Slug, &p.OneLiner, &p.Stage, &p.URL, &p.Notes, &p.Journey, &p.Gate, &raw, &p.CreatedAt, &p.UpdatedAt,
-		&p.Hypothesis, &p.Mission, &p.MissionDue, &p.BurnNGN, &p.GitRepo, &p.FunnelSteps, &p.AdsMode, &p.AdsSegments, &p.CompanySlug)
+		&p.Hypothesis, &p.Mission, &p.MissionDue, &p.BurnNGN, &p.GitRepo, &p.FunnelSteps, &p.TrafficCells, &p.LeadFields, &p.AdsMode, &p.AdsSegments, &p.CompanySlug)
 	if err != nil {
 		return Project{}, err
 	}
@@ -421,6 +427,23 @@ func (s *Store) SetProjectFunnelSteps(ctx context.Context, id int64, raw string)
 		return errors.New("funnel needs two steps, like Session:session_start, Landing:page_view")
 	}
 	_, err := s.pool.Exec(ctx, `UPDATE projects SET funnel_steps = $2, updated_at = now() WHERE id = $1`, id, raw)
+	if err != nil {
+		return friendlyDBErr(err)
+	}
+	return nil
+}
+
+func clipTrafficLine(raw string) string {
+	raw = strings.Join(strings.Fields(raw), " ")
+	if len(raw) > 400 {
+		raw = strings.TrimSpace(raw[:400])
+	}
+	return raw
+}
+
+// SetProjectTraffic stores the Cells and Lead lines from TRAFFIC.md. Blank clears the line.
+func (s *Store) SetProjectTraffic(ctx context.Context, id int64, cells, lead string) error {
+	_, err := s.pool.Exec(ctx, `UPDATE projects SET traffic_cells = $2, lead_fields = $3, updated_at = now() WHERE id = $1`, id, clipTrafficLine(cells), clipTrafficLine(lead))
 	if err != nil {
 		return friendlyDBErr(err)
 	}

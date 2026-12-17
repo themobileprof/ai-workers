@@ -1,6 +1,19 @@
 package admin
 
-import "testing"
+import (
+	"strings"
+	"testing"
+)
+
+func TestClipTrafficLineCollapsesWhitespace(t *testing.T) {
+	if got := clipTrafficLine("  Ikeja \n ×  agent  "); got != "Ikeja × agent" {
+		t.Fatal(got)
+	}
+	long := strings.Repeat("a", 500)
+	if len(clipTrafficLine(long)) != 400 {
+		t.Fatal(len(clipTrafficLine(long)))
+	}
+}
 
 func TestPublicGrowthOffersSkipsParkedAndKilled(t *testing.T) {
 	got := publicGrowthOffers([]Project{
@@ -15,8 +28,36 @@ func TestPublicGrowthOffersSkipsParkedAndKilled(t *testing.T) {
 	if got[0]["name"] != "HomeGauge" || got[1]["name"] != "Academy" {
 		t.Fatalf("%+v", got)
 	}
-	if _, ok := got[0]["burn_ngn"]; ok {
-		t.Fatal("customer catalog must not include burn")
+	if _, ok := got[0]["burn_ngn"]; ok || got[0]["notes"] != nil {
+		t.Fatal("customer catalog must not include burn or notes")
+	}
+}
+
+func TestPublicOfferFactsCarryCellsAndLead(t *testing.T) {
+	got := publicOfferFacts(Project{
+		Name: "HomeGauge", Slug: "homegauge", Stage: "selling",
+		OneLiner: "Salaried Nigerian homebuyers get mortgage help.", URL: "https://homegauge.themobileprof.com",
+		FunnelSteps:  "Session:session_start, Landing:page_view",
+		TrafficCells: "Ikeja × salaried buyer × mortgage paperwork",
+		LeadFields:   "name, phone, place, role, need",
+		Notes:        "Who pays is still the hypothesis.",
+		BurnNGN:      "500000",
+	})
+	if got["cells"] != "Ikeja × salaried buyer × mortgage paperwork" || got["lead_fields"] != "name, phone, place, role, need" {
+		t.Fatalf("%+v", got)
+	}
+	if got["funnel_steps"] == "" {
+		t.Fatal("funnel rides with the product")
+	}
+	if _, ok := got["notes"]; ok {
+		t.Fatal("notes stay off the customer product")
+	}
+	if _, ok := got["burn_ngn"]; ok {
+		t.Fatal("burn stays off the customer product")
+	}
+	bare := publicOfferFacts(Project{Name: "Academy", Slug: "academy", OneLiner: "Courses."})
+	if _, ok := bare["cells"]; ok || bare["lead_fields"] != nil {
+		t.Fatalf("blank lines stay off the product %+v", bare)
 	}
 }
 

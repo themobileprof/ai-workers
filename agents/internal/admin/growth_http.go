@@ -2,8 +2,10 @@ package admin
 
 import (
 	"context"
+	"encoding/base64"
 	"encoding/json"
 	"errors"
+	"io"
 	"net/http"
 	"strconv"
 	"strings"
@@ -215,6 +217,113 @@ func (s *Server) growthAskPOST(w http.ResponseWriter, r *http.Request) {
 	http.Redirect(w, r, withQuery(withQuery("/admin/growth?ok=drafted", "project_id", strconv.FormatInt(p.ID, 10)), "step", saved.Kind), http.StatusSeeOther)
 }
 
+func (s *Server) growthScreenshotPOST(w http.ResponseWriter, r *http.Request) {
+	if !sameOrigin(w, r) {
+		return
+	}
+	u := s.requireDesk(w, r, "growth")
+	if u == nil {
+		return
+	}
+	fail := func(msg string) {
+		decks, _ := s.store.ListGrowthDecks(r.Context(), 0)
+		projects, _ := s.store.ListProjects(r.Context())
+		s.render(w, "growth", pageData{
+			Title: "Growth", Nav: "growth", User: u,
+			Decks: decks, Projects: projects, DeckKinds: growth.Specs(),
+			CanGrowth: s.growthReady(), Error: msg,
+		})
+	}
+	if !s.growthReady() {
+		fail("The Growth clerk is not wired on this process.")
+		return
+	}
+	if err := r.ParseMultipartForm(8 << 20); err != nil {
+		fail("Upload a PNG, JPEG, WEBP, or GIF under 8MB.")
+		return
+	}
+	pid, _ := strconv.ParseInt(r.FormValue("project_id"), 10, 64)
+	p, err := s.store.GetProject(r.Context(), pid)
+	if err != nil || p.ID == 0 {
+		fail("Pick a project.")
+		return
+	}
+	f, _, err := r.FormFile("shot")
+	if err != nil {
+		fail("Choose the screenshot.")
+		return
+	}
+	defer f.Close()
+	raw, err := io.ReadAll(io.LimitReader(f, 8<<20+1))
+	if err != nil || len(raw) == 0 {
+		fail("The file was empty.")
+		return
+	}
+	if len(raw) > 8<<20 {
+		fail("The screenshot is over 8MB.")
+		return
+	}
+	mime := screenshotMIME(raw)
+	if mime == "" {
+		fail("Upload a PNG, JPEG, WEBP, or GIF.")
+		return
+	}
+	note := strings.TrimSpace(r.FormValue("note"))
+	task := "Read this screenshot for " + p.Name + "."
+	if note != "" {
+		task += " " + note
+	}
+	payload := map[string]any{
+		"channel": "desk", "action": "screenshot",
+		"project_id": p.ID, "project_slug": p.Slug,
+		"image_base64": base64.StdEncoding.EncodeToString(raw),
+		"image_mime":   mime,
+		"cannot_send":  true, "cannot_spend": true,
+		"actor_id": u.ID, "actor_name": u.Name, "actor_role": u.Role,
+	}
+	body, _ := json.Marshal(payload)
+	req := s.EnrichGrowth(r.Context(), contract.Request{TaskDescription: task, ContextData: body})
+	resp, err := s.workers["growth"](r.Context(), req)
+	if err != nil || resp.Status != contract.StatusSuccess {
+		msg := strings.TrimSpace(resp.OutputText)
+		if msg == "" && err != nil {
+			msg = err.Error()
+		}
+		fail("Growth did not read the screenshot. " + msg)
+		return
+	}
+	if resp.StructuredData == nil {
+		resp.StructuredData = map[string]any{}
+	}
+	delete(resp.StructuredData, "image_base64")
+	resp.StructuredData["title"] = "Screenshot · " + p.Name
+	resp.StructuredData["project_id"] = p.ID
+	resp.StructuredData["task_type"] = "traffic_screenshot"
+	job, err := s.store.InsertDeskJob(r.Context(), jobFromWorker("growth", "desk", task, resp.StructuredData, resp.OutputText))
+	if err != nil {
+		fail(err.Error())
+		return
+	}
+	_, _ = s.store.InsertJobMessage(r.Context(), JobMessage{JobID: job.ID, AuthorKind: "handler", UserID: u.ID, Body: task})
+	if resp.OutputText != "" {
+		_, _ = s.store.InsertJobMessage(r.Context(), JobMessage{JobID: job.ID, AuthorKind: "worker", Body: resp.OutputText})
+	}
+	s.openStaffEpisode(r.Context(), job, req, resp)
+	http.Redirect(w, r, "/admin/desks/growth?job="+strconv.FormatInt(job.ID, 10)+"&ok=asked", http.StatusSeeOther)
+}
+
+func screenshotMIME(raw []byte) string {
+	if len(raw) >= 12 && string(raw[0:4]) == "RIFF" && string(raw[8:12]) == "WEBP" {
+		return "image/webp"
+	}
+	switch http.DetectContentType(raw) {
+	case "image/png", "image/jpeg", "image/gif", "image/webp":
+		return http.DetectContentType(raw)
+	default:
+		return ""
+	}
+}
+
 func (s *Server) projectDeck(w http.ResponseWriter, r *http.Request) {
 	if !sameOrigin(w, r) {
 		return
@@ -417,6 +526,15 @@ func (s *Server) EnrichGrowth(ctx context.Context, req contract.Request) contrac
 	}
 	projects, _ := s.store.ListProjects(ctx)
 	attachGrowthCatalog(data, projects)
+	ch := strings.ToLower(strVal(data["channel"]))
+	if strings.EqualFold(strVal(data["action"]), "screenshot") && (ch == "desk" || ch == "telegram") {
+		if p, ok := matchProject(projects, data, req.TaskDescription); ok {
+			attachProductProject(data, p)
+		}
+		data["cannot_send"] = true
+		data["cannot_spend"] = true
+		return s.withLessons(ctx, req, data)
+	}
 	if growth.CustomerChannel(data) {
 		p := s.bindWhatsAppOffer(ctx, data, req.TaskDescription, projects)
 		s.attachGrowthAcademyCatalog(ctx, data, req.TaskDescription, p)
@@ -496,6 +614,10 @@ func (s *Server) applyDeckResponse(ctx context.Context, req contract.Request, re
 	if s == nil || s.store == nil || resp.StructuredData == nil {
 		return
 	}
+	data := contract.ContextObject(req.ContextData)
+	if strings.EqualFold(strVal(data["action"]), "screenshot") || strVal(resp.StructuredData["task_type"]) == "traffic_screenshot" {
+		return
+	}
 	if strVal(resp.StructuredData["task_type"]) == "ads" || strVal(resp.StructuredData["action"]) == "ads" {
 		s.applyAdsResponse(ctx, req, resp)
 		return
@@ -503,7 +625,6 @@ func (s *Server) applyDeckResponse(ctx context.Context, req contract.Request, re
 	if !boolVal(resp.StructuredData["save_deck"]) && growth.ParseSlides(resp.StructuredData["slides"]) == nil {
 		return
 	}
-	data := contract.ContextObject(req.ContextData)
 	if strings.EqualFold(strVal(data["channel"]), "whatsapp") {
 		return
 	}

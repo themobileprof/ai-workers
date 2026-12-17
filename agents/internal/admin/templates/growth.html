@@ -1,21 +1,43 @@
 {{define "content"}}
-<aside class="now" aria-label="What to do">
-  <div>
-    <p class="do">Growth · {{statusCount .Decks "proposed"}} waiting</p>
-    <h2>Chat the pack, then book or Place</h2>
-    <ol class="recipe">
-      <li>Pick a project. Start a pitch session (Kawasaki slides) or a Search ads session (RSA copy, geo/keyword cells, Pexels queries).</li>
-      <li>The pack URL updates every turn. Download it, or give Cursor the URL. Pitch: you paste into Slides. Ads: Accept, then either follow the pack in the Ads UI or Place on Google Search or Meta. Discovery spend is a cheap probe on <code>{slug}-discovery</code>. Mature spend is a separate campaign after you mark the Card mature. Do not do both for the same channel. <code>/file</code> the PDF or Pexels stills under <strong>product</strong>.</li>
-      <li><strong>Turn away</strong> if a fact is invented. The clerk cannot send or invent traction. Place talks to n8n — Go never holds Ads tokens.</li>
-      <li>Paste a pitch pack into <code>/legal</code> if you need a claims review. Legal does not write this document.</li>
-    </ol>
-    {{template "page-reads" (guideReads "growth")}}
-  </div>
-  <div class="actions now-go">
-    <a class="ghost" href="/admin/desks/growth">Ask a copy job</a>
-    <a class="ghost" href="/admin/docs/growth">Growth sheet</a>
-  </div>
-</aside>
+<section class="lanes" aria-label="How growth moves">
+  <article class="lane">
+    <p class="do">Finished in chat</p>
+    <h2>The reply is the work.</h2>
+    <p>WhatsApp answers the customer. On ops Telegram, <code>/growth</code> returns the social copy, and a Trends, Ad Library, Keyword Planner, or Clarity shot returns the quote. You post the copy yourself. You do not open this page to finish those.</p>
+  </article>
+  <article class="lane">
+    <p class="do">Finished here</p>
+    <h2>A deck to paste, or ads to book or Place.</h2>
+    <p>Ten slides and a Search pack do not fit a chat. The pack URL updates on the project. Pitch: you paste into Slides. Ads: Accept, then book it yourself or Place. Do not do both for the same channel.</p>
+    <div class="actions">
+      <a class="ghost" href="/admin/projects">Projects</a>
+      <a class="ghost" href="/admin/docs/growth">Growth sheet</a>
+    </div>
+  </article>
+  <article class="lane lane-shot">
+    <form method="post" action="/admin/growth/screenshot" enctype="multipart/form-data" class="settings">
+      <p class="do">Cells, if you want them</p>
+      <h2>A chart you already read</h2>
+      <p class="hint">Telegram already quoted the screenshot. Upload here only when you are on this page. Paste a Cells line on the project SEO tab when you want that place on the card.</p>
+      <label>Project
+        <select name="project_id" required>
+          <option value="">Choose…</option>
+          {{range .Projects}}
+          <option value="{{.ID}}" {{if and $.Project (eq .ID $.Project.ID)}}selected{{end}}>{{.Name}}</option>
+          {{end}}
+        </select>
+      </label>
+      <label>Screenshot
+        <input type="file" name="shot" accept="image/png,image/jpeg,image/webp,image/gif" required>
+      </label>
+      <label>What the screen is
+        <input name="note" maxlength="200" placeholder="Google Trends, Lagos, last 90 days">
+      </label>
+      <button type="submit">Read screenshot</button>
+    </form>
+  </article>
+</section>
+{{template "page-reads" (guideReads "growth")}}
 {{template "worker-does" (workerDoes "growth")}}
 <div class="tabset" data-tabs data-default="proposed">
   <nav class="tabs" role="tablist" aria-label="Growth decks">

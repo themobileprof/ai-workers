@@ -18,12 +18,7 @@ func publicGrowthOffers(projects []Project) []map[string]any {
 		if !publicOffer(p) {
 			continue
 		}
-		list = append(list, map[string]any{
-			"name":      p.Name,
-			"slug":      p.Slug,
-			"one_liner": p.OneLiner,
-			"url":       p.URL,
-		})
+		list = append(list, publicOfferFacts(p))
 	}
 	return list
 }
@@ -43,12 +38,26 @@ func attachCustomerOffer(data map[string]any, p Project) {
 	}
 	data["project_id"] = p.ID
 	data["project_slug"] = p.Slug
-	data["project"] = map[string]any{
+	data["project"] = publicOfferFacts(p)
+}
+
+func publicOfferFacts(p Project) map[string]any {
+	m := map[string]any{
 		"name":      p.Name,
 		"slug":      p.Slug,
 		"one_liner": p.OneLiner,
 		"url":       p.URL,
 	}
+	if s := strings.TrimSpace(p.FunnelSteps); s != "" {
+		m["funnel_steps"] = s
+	}
+	if s := strings.TrimSpace(p.TrafficCells); s != "" {
+		m["cells"] = s
+	}
+	if s := strings.TrimSpace(p.LeadFields); s != "" {
+		m["lead_fields"] = s
+	}
+	return m
 }
 
 const (

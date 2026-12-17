@@ -305,8 +305,8 @@
       <h3>Onsite SEO is Cursor</h3>
       <ol class="recipe">
         <li>Open the GitHub repo on Card in Cursor. Copy <code>.cursor/rules/onsite-seo.mdc</code> and <code>.cursor/rules/traffic.mdc</code> from this office if they are missing. Copy <code>TRAFFIC.md</code> to the repo root (skeleton: office <code>guide/TRAFFIC.md</code>).</li>
-        <li>Keep <code>TRAFFIC.md</code> in the same diffs as new pages or GA4 events. Paste the Funnel line onto Card. Walk cite → FAQ → schema → title/meta from the designed page.</li>
-        <li>Offsite listings you already have belong on Delivery as ordinary tasks. Search Console and GA4 ids stay on Defaults.</li>
+        <li>Keep <code>TRAFFIC.md</code> in the same diffs as new pages, the first-party form, or GA4 events. Paste the Funnel, Cells, and Lead lines onto this tab. Walk cite → FAQ → schema → title/meta → form from the designed page.</li>
+        <li>The form lives on the site and opens WhatsApp with the answers in the first message. The Growth clerk reads Cells and Lead from this Card and files the person on CRM. Offsite listings you already have belong on Delivery as ordinary tasks.</li>
       </ol>
       {{template "page-reads" (guideReads "seo")}}
       {{if .Project.URL}}<p class="hint">Public URL: <a class="quiet" href="{{.Project.URL}}">{{.Project.URL}}</a></p>{{end}}
@@ -314,10 +314,18 @@
       {{if .Project.FunnelSteps}}<p class="hint">Funnel (Card): <code>{{.Project.FunnelSteps}}</code></p>{{end}}
       <form method="post" action="/admin/projects/{{.Project.ID}}/funnel" class="settings">
         <label>Funnel steps
-          <span class="hint">Paste the Funnel line from TRAFFIC.md. Same field as Card.</span>
+          <span class="hint">Paste the Funnel line from TRAFFIC.md. Add WhatsApp and Lead events only after the button and the form exist on the site.</span>
           <input name="funnel_steps" value="{{.Project.FunnelSteps}}" placeholder="Session:session_start, Landing:page_view">
         </label>
-        <button type="submit">Save funnel</button>
+        <label>Cells
+          <span class="hint">Place × person × job, separated by a vertical bar. Words must already be on the page or the one-liner. The WhatsApp clerk and Search ads both read this line.</span>
+          <input name="cells" value="{{.Project.TrafficCells}}" placeholder="Ikeja × estate agent × inspection report">
+        </label>
+        <label>Lead
+          <span class="hint">Fields on the first-party form. The clerk skips a fact the customer already gave.</span>
+          <input name="lead" value="{{.Project.LeadFields}}" placeholder="name, phone, place, role, need">
+        </label>
+        <button type="submit">Save traffic brief</button>
       </form>
       <p class="hint"><a class="quiet" href="/admin/docs/seo">SEO sheet</a> · <a class="quiet" href="/admin/settings?tab=seo">Search Console / GA4</a></p>
     </section>
@@ -394,7 +402,7 @@
           <input name="git_repo" value="{{.Project.GitRepo}}" placeholder="themobileprof/academy">
         </label>
         <label>Funnel steps
-          <span class="hint">Paste the Funnel line from TRAFFIC.md in the bet repo. Two or more Label:event (or Label:/path).</span>
+          <span class="hint">Paste the Funnel line from TRAFFIC.md in the bet repo. Cells and Lead are on the SEO tab. Two or more Label:event (or Label:/path).</span>
           <input name="funnel_steps" value="{{.Project.FunnelSteps}}" placeholder="Session:session_start, Landing:page_view">
         </label>
         <label>Stage

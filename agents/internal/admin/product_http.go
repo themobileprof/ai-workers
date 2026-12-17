@@ -163,6 +163,8 @@ func attachProductProject(data map[string]any, p Project) {
 		"committed_journey": p.Journey,
 		"committed_gate":    p.Gate,
 		"funnel_steps":      p.FunnelSteps,
+		"cells":             p.TrafficCells,
+		"lead_fields":       p.LeadFields,
 		"ads_mode":          growth.NormalizeAdsMode(p.AdsMode),
 		"ads_segments":      p.AdsSegments,
 	}

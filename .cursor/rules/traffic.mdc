@@ -1,29 +1,38 @@
 ---
-description: Copy into each public site repo (set alwaysApply true there). TRAFFIC.md coordinates SEO phrases, the ads landing, and GA4 funnel events for this bet.
+description: Copy into each public site repo (set alwaysApply true there). TRAFFIC.md coordinates SEO phrases, the first-party lead form, the ads landing, and GA4 funnel events for this bet.
 globs: TRAFFIC.md
 alwaysApply: false
 ---
 
 # Traffic brief (this bet)
 
-`TRAFFIC.md` at the repo root is the brief while you build pages, events, and ads landings. The office desk does not invent a second funnel.
+`TRAFFIC.md` at the repo root is the brief while you build pages, the lead form, events, and ads landings. The office desk does not invent a second funnel. The Growth clerk on WhatsApp reads the Funnel, Cells, and Lead lines a human pastes onto the project Card.
 
 ## Same diff
 
-When you add or change a public URL, a primary CTA, a title/H1, or a GA4 / gtag event, update `TRAFFIC.md` in that diff. Do not list an event the code does not fire. Do not add a city or product the visible page does not already show.
+When you add or change a public URL, a primary CTA, a title or H1, the lead form, or a GA4 / gtag event, update `TRAFFIC.md` in that diff. Do not list an event the code does not fire. Do not add a city or product the visible page does not already show.
+
+## Cells
+
+A cell is place × person × job. Words come from the designed page or the one-liner. The Cells line on the Card is the list Search ads and the WhatsApp clerk are allowed to treat as the niches under test.
 
 ## Funnel
 
-Steps are GA4 event names that already fire, or a page path (`Waitlist:/waitlist`). Default is `Session:session_start, Landing:page_view`. A third step only when that event exists on this site.
+Steps are GA4 event names that already fire, or a page path (`Waitlist:/waitlist`). Default is `Session:session_start, Landing:page_view`. Add `WhatsApp:whatsapp_click` when the button exists. Add `Lead:generate_lead` when the first-party form exists.
 
-Paste the Funnel line onto the project Card (`funnel_steps`) so Place / GA4 on the office desk match this file. Do not call Google APIs from this repo.
+What counts, in order: a qualified conversation (job plus place or role, and a request for the next step), then `generate_lead`, then `whatsapp_click`, then arrival. Paste the Funnel line onto the project Card (`funnel_steps`) so Place and GA4 on the office desk match this file. Do not call Google APIs from this repo.
+
+## Form
+
+Build the form in this repo. Fields are the Lead line: name, phone, place, role, and what they need, unless `TRAFFIC.md` lists a shorter set. On submit, fire `generate_lead`, keep the UTM query params, and open `https://wa.me/{number}` with those answers in the first message when `TRAFFIC.md` contains a WhatsApp number. When the number is blank, open mailto to the info@ address already printed on the site. The WhatsApp clerk and inbound info@ already file CRM. Leave the number blank until a human writes it.
 
 ## SEO
 
-Follow `.cursor/rules/onsite-seo.mdc`. One primary phrase per URL, from the designed page. `TRAFFIC.md` names which URL owns which phrase so ads keywords and titles do not drift.
+Follow `.cursor/rules/onsite-seo.mdc`. One primary phrase per URL, from the designed page. `TRAFFIC.md` names which URL owns which phrase so ads keywords and titles stay on the same cells.
 
 ## Do not
 
-- Invent rankings, volume, or a checkout the site does not have.
+- Invent rankings, volume, cities, or a checkout the site does not have.
 - Treat `TRAFFIC.md` as live Analytics numbers. Those snapshots live on the office desk.
+- Embed Google Forms, Tally, Typeform, or another form host.
 - Publish, merge, or spend. Humans review the diff.
