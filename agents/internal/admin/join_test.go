@@ -130,6 +130,69 @@ func TestDailyEngageBeat(t *testing.T) {
 	}
 }
 
+func TestFailedWinnerGroupNoteAsksThemToWrite(t *testing.T) {
+	got := failedWinnerGroupNote(RewardDay{WinnerName: "Ada", Amount: 500})
+	if !strings.Contains(got, "Ada") || !strings.Contains(got, "₦500") || !strings.Contains(got, "could not reach you") || !strings.Contains(got, "Open a chat with me") {
+		t.Fatal(got)
+	}
+	low := strings.ToLower(got)
+	for _, bad := range []string{"clubkonnect", "n8n", "worker", "desk"} {
+		if strings.Contains(low, bad) {
+			t.Fatal(bad)
+		}
+	}
+}
+
+func TestWinnerDMDestsSkipGroups(t *testing.T) {
+	got := winnerDMDests("42", "-100")
+	if len(got) != 1 || got[0] != "42" {
+		t.Fatalf("%v", got)
+	}
+	got = winnerDMDests("42", "42")
+	if len(got) != 1 || got[0] != "42" {
+		t.Fatalf("%v", got)
+	}
+	got = winnerDMDests("42", "99")
+	if len(got) != 2 || got[0] != "42" || got[1] != "99" {
+		t.Fatalf("%v", got)
+	}
+}
+
+func TestGreetingPostDayAlternates(t *testing.T) {
+	day := time.Date(2026, 12, 22, 9, 30, 0, 0, lagosLocation())
+	if greetingPostDay(day) == greetingPostDay(day.AddDate(0, 0, 1)) {
+		t.Fatal("greeting and airtime must take turns")
+	}
+	if greetingPostDay(day) != greetingPostDay(day.AddDate(0, 0, 2)) {
+		t.Fatal("the same post returns every other day")
+	}
+}
+
+func TestOwnerGroupSilentUnlessCalled(t *testing.T) {
+	plain := acadchat.Inbound{Group: true, Text: "Keep going, class."}
+	if !ownerGroupNeedsCall(plain, true, "AcademyHost") {
+		t.Fatal("owner talk in the group stays quiet")
+	}
+	if ownerGroupNeedsCall(plain, false, "AcademyHost") {
+		t.Fatal("a student still gets an answer")
+	}
+	called := acadchat.Inbound{Group: true, Text: "/cm which lesson?"}
+	if ownerGroupNeedsCall(called, true, "AcademyHost") {
+		t.Fatal("a command is a call")
+	}
+	dm := acadchat.Inbound{Group: false, Text: "Which lesson?"}
+	if ownerGroupNeedsCall(dm, true, "AcademyHost") {
+		t.Fatal("a private DM still gets an answer")
+	}
+}
+
+func ownerGroupNeedsCall(in acadchat.Inbound, owner bool, bot string) bool {
+	if !in.Group || in.Join || !owner {
+		return false
+	}
+	return !acadchat.CalledBot(in, bot)
+}
+
 func TestRewardReplies(t *testing.T) {
 	if !rewardYes("YES") || !rewardSeen("seen") || rewardYes("08031234567") {
 		t.Fatal("parse")

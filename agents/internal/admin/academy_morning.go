@@ -119,16 +119,16 @@ func morningFallbackAirtime(_ *Server, rd RewardDay, has, reached bool) string {
 		}
 		b.WriteString("\n\nEveryone else: ")
 		b.WriteString(naira)
-		b.WriteString(" is still on tomorrow. ")
+		b.WriteString(" is still available. ")
 		b.WriteString(how)
 	} else {
 		b.WriteString("I have ")
 		b.WriteString(naira)
-		b.WriteString(" airtime to give out. Nobody earned yesterday's card — it is still here today. ")
+		b.WriteString(" airtime to give out. Nobody earned yesterday's card — it is still here. ")
 		b.WriteString(how)
-		b.WriteString(" The person who shows up most today gets ")
+		b.WriteString(" The person who shows up most gets ")
 		b.WriteString(naira)
-		b.WriteString(" tomorrow morning.")
+		b.WriteString(" next.")
 	}
 	return b.String()
 }
@@ -186,9 +186,9 @@ func morningHostUser(_ *Server, rd RewardDay, has bool, hook, beat string, reach
 		}
 		b.WriteString("Tell everyone else ")
 		b.WriteString(naira)
-		b.WriteString(" is still on tomorrow.\n")
+		b.WriteString(" is still available.\n")
 	} else {
-		b.WriteString("- Nobody earned yesterday. The card is still here today. The person who shows up most today gets it tomorrow morning.\n")
+		b.WriteString("- Nobody earned yesterday. The card is still here. The person who shows up most gets it next.\n")
 	}
 	b.WriteString("- Eligibility, one short sentence, not a numbered list: a lesson or workshop question, talking in class, or /invite. Do not paste a join URL.\n")
 	return b.String()

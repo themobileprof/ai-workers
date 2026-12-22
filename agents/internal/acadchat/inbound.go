@@ -37,6 +37,12 @@ type Inbound struct {
 	JoinNames []string
 	HasPhoto  bool
 	MigrateTo string
+	// ReplyToBot is true when this message answers the Academy bot.
+	ReplyToBot bool
+	// Mentions are @usernames in the text, without the @, lowercased.
+	Mentions []string
+	// MentionedBot is true when Telegram tagged a bot with a text mention.
+	MentionedBot bool
 }
 
 type Decision struct {
@@ -61,14 +67,24 @@ type tgChatMember struct {
 }
 
 type tgMessage struct {
-	From              tgUser   `json:"from"`
-	Chat              tgChat   `json:"chat"`
-	Text              string   `json:"text"`
-	Caption           string   `json:"caption"`
-	Photo             []any    `json:"photo"`
-	NewChatMembers    []tgUser `json:"new_chat_members"`
-	MigrateToChatID   int64    `json:"migrate_to_chat_id"`
-	MigrateFromChatID int64    `json:"migrate_from_chat_id"`
+	From              tgUser     `json:"from"`
+	Chat              tgChat     `json:"chat"`
+	Text              string     `json:"text"`
+	Caption           string     `json:"caption"`
+	Photo             []any      `json:"photo"`
+	NewChatMembers    []tgUser   `json:"new_chat_members"`
+	MigrateToChatID   int64      `json:"migrate_to_chat_id"`
+	MigrateFromChatID int64      `json:"migrate_from_chat_id"`
+	ReplyTo           *tgMessage `json:"reply_to_message"`
+	Entities          []tgEntity `json:"entities"`
+	CaptionEntities   []tgEntity `json:"caption_entities"`
+}
+
+type tgEntity struct {
+	Type   string  `json:"type"`
+	Offset int     `json:"offset"`
+	Length int     `json:"length"`
+	User   *tgUser `json:"user"`
 }
 
 type tgUser struct {
@@ -121,6 +137,12 @@ func ParseUpdate(raw []byte) (Inbound, bool) {
 	if in.Text == "" {
 		in.Text = strings.TrimSpace(m.Caption)
 	}
+	if m.ReplyTo != nil && m.ReplyTo.From.IsBot {
+		in.ReplyToBot = true
+	}
+	ents := append(m.Entities, m.CaptionEntities...)
+	in.Mentions = mentionNames(in.Text, ents)
+	in.MentionedBot = mentionedBot(ents)
 	for _, p := range m.NewChatMembers {
 		if p.IsBot {
 			continue
@@ -165,7 +187,7 @@ func HelpText() string {
 		"Stuck on a workshop? Just say so — I will ask you what I need, one thing at a time, then tell you exactly what to type.",
 		"I stay quiet when you are just chatting.",
 		"Payment or your own billing: DM me the email on your LMS account (https://lms.themobileprof.com). I will not quote receipts in the group.",
-		"Bring a friend: type /invite and I send you a link to share. Each day I send ₦500 airtime for whoever showed up most (questions, this room, invites), even if nobody earned it yesterday. When the class is talking, I also check in in the morning.",
+		"Bring a friend: type /invite and I send you a link to share. Every other day I post ₦500 airtime for whoever showed up most (questions, this room, invites), even if nobody earned it. On the other days, when the class is talking, I check in in the morning.",
 	}, "\n")
 }
 
@@ -243,6 +265,66 @@ func Decide(in Inbound) Decision {
 		task += "\n(Payment asked in a group: do not quote billing status. Tell them to DM this bot the LMS email.)"
 	}
 	return Decision{Kind: KindWork, Task: task}
+}
+
+// CalledBot reports whether the message is aimed at the Academy bot: a command, a reply to the bot, or an @mention of it.
+func CalledBot(in Inbound, botUsername string) bool {
+	text := strings.TrimSpace(in.Text)
+	if strings.HasPrefix(text, "/") {
+		return true
+	}
+	if in.ReplyToBot || in.MentionedBot {
+		return true
+	}
+	want := strings.ToLower(strings.TrimPrefix(strings.TrimSpace(botUsername), "@"))
+	if want == "" {
+		return false
+	}
+	for _, name := range in.Mentions {
+		if name == want {
+			return true
+		}
+	}
+	return strings.Contains(strings.ToLower(text), "@"+want)
+}
+
+func mentionedBot(entities []tgEntity) bool {
+	for _, ent := range entities {
+		if ent.Type == "text_mention" && ent.User != nil && ent.User.IsBot {
+			return true
+		}
+	}
+	return false
+}
+
+func mentionNames(text string, entities []tgEntity) []string {
+	seen := map[string]bool{}
+	var out []string
+	add := func(raw string) {
+		name := strings.ToLower(strings.TrimPrefix(strings.TrimSpace(raw), "@"))
+		if name == "" || seen[name] {
+			return
+		}
+		seen[name] = true
+		out = append(out, name)
+	}
+	for _, ent := range entities {
+		if ent.Type != "mention" || ent.Length <= 0 {
+			continue
+		}
+		// Telegram offsets are UTF-16. Usernames are ASCII, so a byte slice is enough when the span is plain.
+		runes := []rune(text)
+		if ent.Offset < 0 || ent.Offset+ent.Length > len(runes) {
+			continue
+		}
+		add(string(runes[ent.Offset : ent.Offset+ent.Length]))
+	}
+	for _, part := range strings.Fields(text) {
+		if strings.HasPrefix(part, "@") {
+			add(strings.Trim(part, ".,!?;:"))
+		}
+	}
+	return out
 }
 
 func referralCodeOf(raw string) string {

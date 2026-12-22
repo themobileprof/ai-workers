@@ -125,6 +125,9 @@ func (s *Server) academySendEach(ctx context.Context, ids []string, text string)
 }
 
 func (s *Server) academyTurn(ctx context.Context, in acadchat.Inbound) (string, error) {
+	if s.ownerGroupSilent(ctx, in) {
+		return "", nil
+	}
 	if text, ok := s.academyRewardTurn(ctx, in); ok {
 		return text, nil
 	}
@@ -190,6 +193,26 @@ func (s *Server) academyTurn(ctx context.Context, in acadchat.Inbound) (string, 
 	}
 	_ = s.store.AppendOpsChat(ctx, "acad:"+in.ChatID+":"+in.FromID, "assistant", text)
 	return text, nil
+}
+
+// ownerGroupSilent is true when the owner speaks in the class and has not called the Academy bot.
+// A private DM, a join, a reply to the bot, an @mention, or a slash command still gets an answer.
+func (s *Server) ownerGroupSilent(ctx context.Context, in acadchat.Inbound) bool {
+	if s == nil || !in.Group || in.Join || in.FromBot {
+		return false
+	}
+	if !s.academyOwnerSpeaking(ctx, in.FromID) {
+		return false
+	}
+	return !acadchat.CalledBot(in, s.academyBotUsername(ctx))
+}
+
+func (s *Server) academyOwnerSpeaking(ctx context.Context, fromID string) bool {
+	if s == nil || s.store == nil {
+		return false
+	}
+	u, ok, err := s.store.LookupUserByTelegram(ctx, fromID)
+	return err == nil && ok && u.Role == "owner"
 }
 
 func (s *Server) recordAcademyEngagement(ctx context.Context, in acadchat.Inbound, resp contract.Response) {

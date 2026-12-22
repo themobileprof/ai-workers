@@ -81,7 +81,7 @@ func TestLMSCatalogMentionsTiers(t *testing.T) {
 			t.Fatal(part)
 		}
 	}
-	if !strings.Contains(lmsMandateBrief, "escalate") || !strings.Contains(lmsMandateBrief, "lesson") || !strings.Contains(lmsMandateBrief, "/cm") || !strings.Contains(lmsMandateBrief, "Telegram") || !strings.Contains(lmsMandateBrief, "workshop") || !strings.Contains(lmsMandateBrief, "scholarship") || !strings.Contains(lmsMandateBrief, "airtime") || !strings.Contains(lmsMandateBrief, "quiz") || !strings.Contains(lmsMandateBrief, "quiet class") || !strings.Contains(lmsMandateBrief, "mini-courses/scholarship") || !strings.Contains(lmsMandateBrief, "do not ask a follow-up") || !strings.Contains(lmsMandateBrief, "/invite") {
+	if !strings.Contains(lmsMandateBrief, "escalate") || !strings.Contains(lmsMandateBrief, "lesson") || !strings.Contains(lmsMandateBrief, "/cm") || !strings.Contains(lmsMandateBrief, "Telegram") || !strings.Contains(lmsMandateBrief, "workshop") || !strings.Contains(lmsMandateBrief, "scholarship") || !strings.Contains(lmsMandateBrief, "airtime") || !strings.Contains(lmsMandateBrief, "quiz") || !strings.Contains(lmsMandateBrief, "quiet class") || !strings.Contains(lmsMandateBrief, "mini-courses/scholarship") || !strings.Contains(lmsMandateBrief, "do not ask a follow-up") || !strings.Contains(lmsMandateBrief, "/invite") || !strings.Contains(lmsMandateBrief, "every other day") || !strings.Contains(lmsMandateBrief, "stay quiet unless they call you") || !strings.Contains(lmsMandateBrief, "could not reach") {
 		t.Fatal("seed brief")
 	}
 }

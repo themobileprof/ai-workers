@@ -75,6 +75,28 @@ func TestParseMigrateToSupergroup(t *testing.T) {
 	}
 }
 
+func TestCalledBotMentionReplyAndCommand(t *testing.T) {
+	raw := []byte(`{"update_id":1,"message":{"message_id":2,"date":1,"from":{"id":9,"is_bot":false,"first_name":"Sam"},"chat":{"id":-100,"type":"supergroup"},"text":"@AcademyHost which lesson?","entities":[{"type":"mention","offset":0,"length":12}]}}`)
+	in, ok := ParseUpdate(raw)
+	if !ok || len(in.Mentions) != 1 || in.Mentions[0] != "academyhost" {
+		t.Fatalf("%+v ok=%v", in, ok)
+	}
+	if !CalledBot(in, "AcademyHost") || CalledBot(in, "otherbot") {
+		t.Fatalf("mention %+v", in)
+	}
+	reply := []byte(`{"update_id":1,"message":{"message_id":3,"date":1,"from":{"id":9,"is_bot":false,"first_name":"Sam"},"chat":{"id":-100,"type":"supergroup"},"text":"yes","reply_to_message":{"message_id":2,"date":1,"from":{"id":1,"is_bot":true,"first_name":"Host"},"chat":{"id":-100,"type":"supergroup"},"text":"Morning class."}}}`)
+	in, ok = ParseUpdate(reply)
+	if !ok || !in.ReplyToBot || !CalledBot(in, "") {
+		t.Fatalf("reply %+v ok=%v", in, ok)
+	}
+	if !CalledBot(Inbound{Text: "/cm which course?"}, "") {
+		t.Fatal("command")
+	}
+	if CalledBot(Inbound{Text: "Morning class, keep going."}, "AcademyHost") {
+		t.Fatal("plain talk is not a call")
+	}
+}
+
 func TestParsePhotoWithoutCaption(t *testing.T) {
 	raw := []byte(`{"update_id":1,"message":{"message_id":2,"date":1,"from":{"id":9,"is_bot":false,"first_name":"Ada"},"chat":{"id":1,"type":"private"},"photo":[{"file_id":"x"}]}}`)
 	in, ok := ParseUpdate(raw)

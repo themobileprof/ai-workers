@@ -167,6 +167,9 @@ func (s *Server) dailyEngage(ctx context.Context, beat string) map[string]any {
 	if beat == "airtime" && existing.AnnouncedAt != nil {
 		return map[string]any{"ok": true, "skipped": true, "beat": beat, "day": yesterday.Format("2006-01-02"), "stage": existing.Stage}
 	}
+	if beat == "checkin" && !greetingPostDay(now) {
+		return map[string]any{"ok": true, "skipped": true, "reason": "alternate", "beat": beat, "day": yesterday.Format("2006-01-02"), "stage": existing.Stage}
+	}
 	if beat == "checkin" {
 		scores, err := s.store.RankEngagement(ctx, yesterday)
 		if err != nil {
@@ -231,7 +234,16 @@ func dailyEngageBeat(beat string) string {
 	}
 }
 
-// skipCheckinBecauseQuiet is true when no student scored yesterday. Staff on People do not count. An empty class then gets only the 16:00 ₦500, not a second bot post.
+// greetingPostDay is true on even Lagos days of the year. The ₦500 group note posts on the odd days.
+// The private winner DM still goes out on a greeting day, because the score only covers yesterday.
+func greetingPostDay(now time.Time) bool {
+	if now.IsZero() {
+		now = time.Now()
+	}
+	return now.In(lagosLocation()).YearDay()%2 == 0
+}
+
+// skipCheckinBecauseQuiet is true when no student scored yesterday. Staff on People do not count. An empty class then gets no morning post.
 func skipCheckinBecauseQuiet(scores []EngageScore, staff map[string]bool) bool {
 	for _, sc := range scores {
 		id := normalizeTelegramID(sc.TelegramID)
@@ -313,7 +325,8 @@ func (s *Server) pickDailyWinner(ctx context.Context, yesterday, now time.Time) 
 func (s *Server) announceDailyGroup(ctx context.Context, rd RewardDay, has bool, groups []string, beat string) map[string]any {
 	beat = dailyEngageBeat(beat)
 	out := map[string]any{"ok": true, "beat": beat, "day": rd.Day.In(lagosLocation()).Format("2006-01-02"), "winner": rd.WinnerName, "stage": rd.Stage}
-	if len(groups) == 0 {
+	skipGroup := false
+	if len(groups) == 0 && beat != "airtime" {
 		out["ok"] = false
 		out["error"] = "no Telegram class on the mandate"
 		return out
@@ -325,19 +338,38 @@ func (s *Server) announceDailyGroup(ctx context.Context, rd RewardDay, has bool,
 	}
 	reached := false
 	if beat == "airtime" && has {
-		if err := s.acadBot.Send(ctx, rd.WinnerID, s.askRewardPhone(rd)); err != nil {
-			log.Printf("academy daily dm: %v", err)
-		} else {
-			reached = true
-		}
+		reached = s.dmDailyWinner(ctx, rd)
 	}
-	posts := s.dailyGroupPosts(ctx, rd, has, beat, reached)
-	out["hook"] = posts.Hook
-	out["llm"] = posts.FromLLM
 	out["private_note"] = reached
-	text := posts.Opener
-	if beat == "airtime" {
-		text = posts.Airtime
+	greetingDay := greetingPostDay(time.Now())
+	skipGroup = beat == "airtime" && greetingDay && (!has || reached)
+	if skipGroup {
+		if s.store != nil {
+			if err := s.store.MarkRewardAnnounced(ctx, rd.Day); err != nil {
+				log.Printf("academy daily announced: %v", err)
+			}
+		}
+		out["posted"] = false
+		out["skipped"] = true
+		out["reason"] = "alternate"
+		return out
+	}
+	if len(groups) == 0 {
+		out["ok"] = false
+		out["error"] = "no Telegram class on the mandate"
+		return out
+	}
+	text := ""
+	if beat == "airtime" && greetingDay && has && !reached {
+		text = failedWinnerGroupNote(rd)
+	} else {
+		posts := s.dailyGroupPosts(ctx, rd, has, beat, reached)
+		out["hook"] = posts.Hook
+		out["llm"] = posts.FromLLM
+		text = posts.Opener
+		if beat == "airtime" {
+			text = posts.Airtime
+		}
 	}
 	if strings.TrimSpace(text) == "" {
 		out["ok"] = false
@@ -360,6 +392,81 @@ func (s *Server) announceDailyGroup(ctx context.Context, rd RewardDay, has bool,
 	}
 	out["posted"] = true
 	return out
+}
+
+// winnerDMPauses are the waits before the second and third private send. A first failure is not treated as final.
+var winnerDMPauses = []time.Duration{6 * time.Second, 12 * time.Second}
+
+func winnerDMPause(ctx context.Context, d time.Duration) error {
+	if d <= 0 {
+		return nil
+	}
+	t := time.NewTimer(d)
+	defer t.Stop()
+	select {
+	case <-ctx.Done():
+		return ctx.Err()
+	case <-t.C:
+		return nil
+	}
+}
+
+func winnerDMDests(winnerID, chatID string) []string {
+	seen := map[string]bool{}
+	var out []string
+	add := func(id string) {
+		id = strings.TrimSpace(id)
+		if id == "" || seen[id] || strings.HasPrefix(id, "-") {
+			return
+		}
+		seen[id] = true
+		out = append(out, id)
+	}
+	add(winnerID)
+	add(chatID)
+	return out
+}
+
+func failedWinnerGroupNote(rd RewardDay) string {
+	who := strings.TrimSpace(rd.WinnerName)
+	if who == "" {
+		who = "Yesterday's winner"
+	}
+	return who + " showed up most yesterday. " + who + ", I could not reach you in a private chat. Open a chat with me and say hello so I can send the " + morningNaira(rd) + " airtime."
+}
+
+func (s *Server) dmDailyWinner(ctx context.Context, rd RewardDay) bool {
+	if s == nil || s.acadBot == nil || strings.TrimSpace(rd.WinnerID) == "" {
+		return false
+	}
+	chatID := ""
+	if s.store != nil {
+		if st, err := s.store.LookupCommunityStudent(ctx, rd.WinnerID); err == nil {
+			chatID = st.ChatID
+		}
+	}
+	dests := winnerDMDests(rd.WinnerID, chatID)
+	if len(dests) == 0 {
+		return false
+	}
+	text := s.askRewardPhone(rd)
+	attempts := 1 + len(winnerDMPauses)
+	for i := 0; i < attempts; i++ {
+		if i > 0 {
+			if err := winnerDMPause(ctx, winnerDMPauses[i-1]); err != nil {
+				log.Printf("academy daily dm wait: %v", err)
+				return false
+			}
+		}
+		for _, dest := range dests {
+			if err := s.acadBot.Send(ctx, dest, text); err != nil {
+				log.Printf("academy daily dm try %d: %v", i+1, err)
+				continue
+			}
+			return true
+		}
+	}
+	return false
 }
 
 func (s *Server) internalDailyEngagePOST(w http.ResponseWriter, r *http.Request) {

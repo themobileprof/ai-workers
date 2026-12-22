@@ -48,8 +48,8 @@ These jobs fire on Lagos time whether or not you are at the desk.
 | 08:30 | Today on the desk | Ops Telegram lists today’s Delivery tasks, Coming up dates, and (for owner and BDM) CRM due rows. |
 | 09:00 Monday | Class intro | The Academy bot introduces itself in each mandated room whose linked bet stage allows pings. |
 | 09:15 | Scholarship nudge | A short reminder only when a scholarship season ends within 21 days. It never posts a discount code. |
-| 09:30 | Class check-in | A greeting, a where-are-you, or a lesson question, **only** when a student talked, asked a lesson question, or confirmed an invite yesterday. A quiet class gets no morning post. The host LLM may reword; Go keeps the facts. |
-| 16:00 | ₦500 airtime | Community sends ₦500 even when nobody earned it, names yesterday’s winner when there is one, and uses ClubKonnect keys from the VM `.env`. |
+| 09:30 | Class check-in | On greeting days only: a greeting, a where-are-you, or a lesson question, **only** when a student talked, asked a lesson question, or confirmed an invite yesterday. A quiet class gets no morning post. Airtime days skip this post. The host LLM may reword; Go keeps the facts. |
+| 16:00 | ₦500 airtime | On the other days, Community posts ₦500 even when nobody earned it and names yesterday’s winner when there is one. The winner still gets a private DM every day so the airtime can be sent. Go retries that DM, and only if it still fails does the group hear the win and get asked to have the winner open a chat. ClubKonnect keys stay in the VM `.env`. |
 
 New ad campaigns start **PAUSED** unless you set ENABLED on Defaults → Ads.
 
@@ -133,7 +133,7 @@ Create one **mandate** per student Telegram room at `/admin/community` (brief, c
 
 Students DM the **Academy** bot the email on their LMS account; they must not paste billing in the group. `/invite` is the LMS join landing.
 
-At 16:00 Lagos the host sends ₦500 even when nobody earned it, and names yesterday’s winner when there is one. At 09:30 it checks in only when a student talked yesterday, so an empty room is not two bot posts a day. Two mandates for the same bet (for example lms and academy-lms) still count as one class. The old Academy group id was upgraded to TheMobileProf Community; posting both ids used to land twice in Community. Scheduled posts now send once to that supergroup.
+The morning greeting and the ₦500 group note take turns, so each goes out every other day. On a greeting day at 09:30 the host checks in only when a student talked yesterday. On an airtime day at 16:00 the host posts ₦500 even when nobody earned it, and names yesterday’s winner when there is one. The winner still gets a private DM on a greeting day. If that private note still fails after the retries, the group hears the win and is asked to have the winner open a chat with the host. If you speak in the group, the host stays quiet unless you @mention the bot, reply to it, or type a command such as `/cm`. Two mandates for the same bet (for example lms and academy-lms) still count as one class. The old Academy group id was upgraded to TheMobileProf Community; posting both ids used to land twice in Community. Scheduled posts now send once to that supergroup.
 
 Campus trainings belong on the project **Dates** tab, not on Community. Customer WhatsApp cannot run `/cm`.
 
@@ -199,7 +199,7 @@ Saving one Defaults tab does not wipe the others. Use **Amend this group** on th
 | Walk a pitch | Project → **Deck** |
 | Draft ads and then spend | Project → **Ads** → Accept → **Book it yourself** or **Place** |
 | See whether ads became sessions | The GA4 block on the Growth book, or the morning glance job |
-| Send class ₦500 | Mandates plus the 16:00 clock. Do not Ask Community from customer WhatsApp to “send airtime” |
+| Send class ₦500 | Mandates plus the 16:00 clock on airtime days. Do not Ask Community from customer WhatsApp to “send airtime” |
 | Book a receipt | Ops Telegram `/accounts` |
 | See today’s work | Delivery, or the 08:30 Telegram card |
 | Get unstuck on a page | Help? (it never Accepts) |
