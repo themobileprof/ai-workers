@@ -16,6 +16,7 @@
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; min-height: 100%; }
+html { color-scheme: light; }
 body.framed {
   height: 100%;
   min-height: 100vh;
@@ -251,7 +252,7 @@ main.canvas {
   padding: 0.45rem 1.25rem;
   border-bottom: 1px solid var(--line);
 }
-.frame-rail a { color: var(--paper); text-decoration: none; border-bottom: 1px solid var(--brass); }
+.frame-rail a { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--brass); }
 .n8n-frame {
   flex: 1 1 auto;
   width: 100%;
@@ -373,7 +374,7 @@ main.gate {
 .login-card {
   width: min(28rem, 100%);
   background: var(--panel);
-  color: var(--paper);
+  color: var(--ink);
   padding: 2rem 1.7rem 1.7rem;
   border: 1px solid var(--line);
   box-shadow: 0 22px 60px rgba(0, 0, 0, 0.45);
@@ -392,8 +393,13 @@ input, select, textarea {
   padding: 0.55rem 0.7rem;
   border: 1px solid var(--line);
   background: var(--field);
-  color: var(--paper);
+  color: var(--ink);
+  caret-color: var(--ink);
   border-radius: 0.45rem;
+}
+input::placeholder, textarea::placeholder {
+  color: var(--muted);
+  opacity: 1;
 }
 select {
   appearance: none;
@@ -587,7 +593,7 @@ textarea {
   font-family: "IBM Plex Mono", ui-monospace, monospace;
   font-size: 0.75rem;
 }
-.pulse strong { font-family: "Fraunces", Georgia, serif; font-size: 1.15rem; font-weight: 700; margin-right: 0.3rem; color: var(--paper); opacity: 1; }
+.pulse strong { font-family: "Fraunces", Georgia, serif; font-size: 1.15rem; font-weight: 700; margin-right: 0.3rem; color: var(--ink); opacity: 1; }
 .does {
   margin: 0 0 1.5rem;
   max-width: 44rem;
@@ -789,7 +795,7 @@ a.ghost:hover, .ghost:hover { border-color: var(--brass); }
   vertical-align: middle;
 }
 .roster tr.dim td { opacity: 0.45; }
-.roster td code { color: var(--paper); }
+.roster td code { color: var(--ink); }
 .caps { display: flex; flex-wrap: wrap; gap: 0.35rem; }
 .pill {
   font-family: "IBM Plex Mono", ui-monospace, monospace;
@@ -867,7 +873,7 @@ code { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 0.88em;
 .doc-rail a {
   font-family: "IBM Plex Sans", sans-serif;
   font-size: 0.86rem;
-  color: var(--paper);
+  color: var(--ink);
   text-decoration: none;
   opacity: 0.5;
   padding: 0.35rem 0.5rem;
@@ -978,7 +984,7 @@ code { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 0.88em;
   padding: 1.05rem 1.15rem 1rem;
   border-radius: 0.8rem;
 }
-.doc-card h3 a { color: var(--paper); text-decoration: none; }
+.doc-card h3 a { color: var(--ink); text-decoration: none; }
 .doc-card h3 a:hover { color: var(--room); }
 .doc-card p { margin: 0.35rem 0 0; opacity: 0.82; }
 .playbook .steps {
@@ -1063,7 +1069,7 @@ pre.legal-body {
   font-family: "IBM Plex Mono", ui-monospace, monospace;
   font-size: 0.78rem;
 }
-.pager a { color: var(--paper); text-decoration: none; border-bottom: 1px solid var(--brass); }
+.pager a { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--brass); }
 .sr-only {
   position: absolute;
   width: 1px;
@@ -1154,7 +1160,8 @@ body.gate .guide-dock { display: none; }
   min-height: 2.6rem;
   resize: none;
   font: inherit;
-  color: var(--paper);
+  color: var(--ink);
+  caret-color: var(--ink);
   background: var(--field);
   border: 1px solid var(--line);
   border-radius: 0.5rem;
