@@ -1,0 +1,95 @@
+{{define "content"}}
+<aside class="now" aria-label="What to do">
+  <div>
+    <p class="do">Posted content</p>
+    <h2>Rank what went live. The next draft reads that rank.</h2>
+    <p>The Social clerk drafts from the Card, named CRM cells, and your 1–5 rank. Gemini draws a still when the post needs a picture. Grok Bot posts on the accounts you granted, then files the live URL here. You do not Accept these drafts. Other desks still wait for Accept.</p>
+    {{template "page-reads" (guideReads "social")}}
+  </div>
+</aside>
+
+<section class="social-ask">
+  <form method="post" action="/admin/social/generate" class="settings">
+    <p class="do">Draft the next post</p>
+    <div class="fields">
+      <label>Project
+        <select name="project_id">
+          <option value="">Next live bet</option>
+          {{range .Projects}}
+          <option value="{{.ID}}">{{.Name}}</option>
+          {{end}}
+        </select>
+      </label>
+      <label>Platform
+        <select name="platform">
+          <option value="linkedin">LinkedIn</option>
+          <option value="x">X</option>
+          <option value="facebook">Facebook</option>
+          <option value="instagram">Instagram</option>
+        </select>
+      </label>
+    </div>
+    <button type="submit">Generate next post</button>
+  </form>
+</section>
+
+{{if .SocialLessons}}
+<section class="social-lessons">
+  <p class="do">What the last ranks taught</p>
+  <ol class="recipe">
+    {{range .SocialLessons}}
+    <li>{{.Lesson}}</li>
+    {{end}}
+  </ol>
+</section>
+{{end}}
+
+<div class="social-feed">
+  {{range .SocialPosts}}
+  <article class="social-card" id="post-{{.ID}}">
+    <div class="doc-card-head">
+      <p class="kicker">{{if .ProjectName}}{{.ProjectName}}{{else}}Office{{end}} · {{.PlatformLabel}} · {{.ContentType}}{{if .TargetMarket}} · {{.TargetMarket}}{{end}}</p>
+      <span class="stamp {{.StatusStamp}}">{{.Status}}</span>
+    </div>
+    <h3>{{if .Title}}{{.Title}}{{else}}Post {{.ID}}{{end}}</h3>
+    {{if .HasImage}}<img class="social-still" src="/admin/social/{{.ID}}/image" alt="">{{end}}
+    <p class="social-body">{{.Body}}</p>
+    {{if .PostedURL}}<p class="hint"><a href="{{.PostedURL}}">{{.PostedURL}}</a></p>{{end}}
+    {{if .NeedsFeedback}}<p class="week">This post is live and still waiting for your rank.</p>{{end}}
+    {{if eq .Status "ready"}}
+    <form class="social-posted" method="post" action="/admin/social/{{.ID}}/posted">
+      <label>Live URL
+        <input name="posted_url" maxlength="400" placeholder="https://">
+      </label>
+      <button type="submit">Mark posted</button>
+    </form>
+    {{end}}
+    {{if ne .Status "retired"}}
+    <div class="social-feedback">
+      <form class="social-rank" method="post" action="/admin/social/{{.ID}}/rank">
+        <label>Rank
+          <select name="rank">
+            <option value="0" {{if eq .Rank 0}}selected{{end}}>Unranked</option>
+            <option value="1" {{if eq .Rank 1}}selected{{end}}>1</option>
+            <option value="2" {{if eq .Rank 2}}selected{{end}}>2</option>
+            <option value="3" {{if eq .Rank 3}}selected{{end}}>3</option>
+            <option value="4" {{if eq .Rank 4}}selected{{end}}>4</option>
+            <option value="5" {{if eq .Rank 5}}selected{{end}}>5</option>
+          </select>
+        </label>
+        <input name="note" maxlength="240" placeholder="Optional note for the next draft" value="{{.FeedbackNote}}">
+        <button type="submit">Save rank</button>
+      </form>
+    </div>
+    {{if eq .Status "ready"}}
+    <form method="post" action="/admin/social/{{.ID}}/retire">
+      <button class="ghost" type="submit">Retire</button>
+    </form>
+    {{end}}
+    {{end}}
+  </article>
+  {{else}}
+  <p class="hint">No posts yet. Generate the next post, or wait for the 10:00 Lagos cycle. After Grok posts, rank it here.</p>
+  {{end}}
+</div>
+{{end}}

@@ -136,6 +136,9 @@ CREATE TABLE IF NOT EXISTS sessions (
 	if err := s.migrateGrowth(ctx); err != nil {
 		return err
 	}
+	if err := s.migrateSocial(ctx); err != nil {
+		return err
+	}
 	if err := s.migrateAdsGA4(ctx); err != nil {
 		return err
 	}

@@ -43,6 +43,7 @@ type Server struct {
 	acadBot      *opschat.Bot
 	n8n          *n8nClient
 	lms          *lms.Client
+	imageGen     llm.ImageGenerator
 }
 
 // PlaceFunc runs product-dev placement. It must only return a proposal; the desk commits the stamp.
@@ -99,6 +100,9 @@ type pageData struct {
 	Decks           []GrowthDeck
 	DeckKinds       []growth.Spec
 	CanGrowth       bool
+	CanSocial       bool
+	SocialPosts     []SocialPost
+	SocialLessons   []SocialLesson
 	DeckWalk        []RunStep
 	DeckSeed        deckSeed
 	LiveDeck        *GrowthDeck
@@ -155,7 +159,7 @@ func New(store *Store, internalToken string) (*Server, error) {
 		"workerDoes":   workerDoes,
 	}
 	pages := map[string]*template.Template{}
-	for _, name := range []string{"login", "home", "users", "settings", "workflows", "docs", "docs_page", "projects", "legal", "hr", "desks", "community", "delivery", "growth", "guide", "episodes", "files", "grants", "crm"} {
+	for _, name := range []string{"login", "home", "users", "settings", "workflows", "docs", "docs_page", "projects", "legal", "hr", "desks", "community", "delivery", "growth", "guide", "episodes", "files", "grants", "crm", "social"} {
 		files := []string{"templates/layout.html", "templates/" + name + ".html"}
 		if name == "growth" || name == "projects" {
 			files = append(files, "templates/deck_walk.html", "templates/ads_walk.html", "templates/ads_ga4.html", "templates/ads_book.html")
@@ -259,6 +263,12 @@ func (s *Server) Register(mux *http.ServeMux) {
 	mux.HandleFunc("POST /admin/crm/{id}/clear-due", s.crmClearDuePOST)
 	mux.HandleFunc("GET /admin/seo", s.seoGoneGET)
 	mux.HandleFunc("GET /site/seo/{token}", s.seoPackGone)
+	mux.HandleFunc("GET /admin/social", s.socialGET)
+	mux.HandleFunc("POST /admin/social/generate", s.socialGeneratePOST)
+	mux.HandleFunc("GET /admin/social/{id}/image", s.socialImageGET)
+	mux.HandleFunc("POST /admin/social/{id}/rank", s.socialRankPOST)
+	mux.HandleFunc("POST /admin/social/{id}/posted", s.socialPostedPOST)
+	mux.HandleFunc("POST /admin/social/{id}/retire", s.socialRetirePOST)
 	mux.HandleFunc("GET /admin/growth", s.growthGET)
 	mux.HandleFunc("POST /admin/growth/ask", s.growthAskPOST)
 	mux.HandleFunc("POST /admin/growth/screenshot", s.growthScreenshotPOST)
@@ -353,6 +363,10 @@ func (s *Server) Register(mux *http.ServeMux) {
 	mux.HandleFunc("GET /internal/v1/ads/ga4-query", s.internalAdsGA4QueryGET)
 	mux.HandleFunc("GET /internal/v1/ads/ga4", s.internalAdsGA4GET)
 	mux.HandleFunc("POST /internal/v1/ads/ga4", s.internalAdsGA4POST)
+	mux.HandleFunc("GET /internal/v1/social/brief", s.internalSocialBriefGET)
+	mux.HandleFunc("GET /internal/v1/social/posts", s.internalSocialPostsGET)
+	mux.HandleFunc("POST /internal/v1/social/cycle", s.internalSocialCyclePOST)
+	mux.HandleFunc("POST /internal/v1/social/posts/{id}/posted", s.internalSocialPostedPOST)
 }
 
 func RegisterPublic(mux *http.ServeMux) {

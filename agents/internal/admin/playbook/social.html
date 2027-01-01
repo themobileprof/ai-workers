@@ -1,0 +1,27 @@
+<p class="lede">Organic content clerk. It drafts the next post from the Card, named CRM cells, and the ranks on the Social book. Gemini draws a still when a picture helps. Grok Bot posts on the accounts you granted. You rank the live post from 1 to 5 so the next draft can learn. This clerk does not send WhatsApp or email, and it does not spend ads.</p>
+
+<ol class="steps">
+  <li>Write the Card one-liner, public URL, and Cells line first. The clerk must not invent a city, a price, or a named customer.</li>
+  <li>Open <a href="/admin/social">Office → Social</a>. Generate the next post, or wait for the 10:00 Lagos cycle. The draft lands as ready, with a still when Gemini returned one.</li>
+  <li>Grok Bot posts that copy and picture on the LinkedIn, X, Facebook, or Instagram account you granted. Then Grok, or you, files the live URL on the same card.</li>
+  <li>After it is live, save a rank from 1 to 5. An optional note is stored with that rank. The next draft prefers the types you ranked 4 or 5 and tries a different type when you ranked one 1 or 2.</li>
+  <li>Ops Telegram: <code>/social Draft the next HomeGauge post</code>. Academy Telegram refuses this prefix. Customer WhatsApp stays Growth.</li>
+  <li>Grok reads <code>GET /internal/v1/social/brief</code>, asks <code>POST /internal/v1/social/cycle</code> for the next ready post, then <code>POST /internal/v1/social/posts/{id}/posted</code> with the live URL. Those paths stay on the Docker network.</li>
+  <li>Manual smoke in n8n: <strong>Smoke: social HTTP</strong> (<code>smkSocialHttp0001</code>).</li>
+</ol>
+
+<section class="specimen">
+  <p class="spec-no">Specimen 01 · next post</p>
+  <p class="you-say">Desk: Office → Social → Generate next post for HomeGauge on LinkedIn.</p>
+  <pre class="json">{
+  "task_description": "Draft the next organic post for HomeGauge. Use content type story.",
+  "context_data": {
+    "channel": "cycle",
+    "department": "social",
+    "project_slug": "homegauge",
+    "next_content_type": "story",
+    "cannot_send": true
+  }
+}</pre>
+  <p class="expect">A ready row on the Social book with platform, content type, body, and a still when Gemini drew one. The clerk must not invent traction. You rank it after it is live.</p>
+</section>

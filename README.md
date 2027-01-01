@@ -41,6 +41,7 @@ Do not give each department its own WhatsApp. One ops Telegram, one Academy Tele
 | `/file` | files (ops Telegram; catalog match files itself) |
 | `/today` `/pm` `/idea` | delivery (ops Telegram) |
 | `/growth` | growth |
+| `/social` | social |
 | `/crm` | crm |
 | `/cm` `/community` | community |
 | `/validate` | product-dev (ops Telegram) |

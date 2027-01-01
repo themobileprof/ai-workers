@@ -24,6 +24,7 @@ import (
 	"github.com/samuel/ai-workers/agents/internal/departments/internalops"
 	"github.com/samuel/ai-workers/agents/internal/departments/legal"
 	"github.com/samuel/ai-workers/agents/internal/departments/productdev"
+	"github.com/samuel/ai-workers/agents/internal/departments/social"
 	"github.com/samuel/ai-workers/agents/internal/llm"
 	"github.com/samuel/ai-workers/agents/internal/lms"
 	"github.com/samuel/ai-workers/agents/internal/opschat"
@@ -91,6 +92,8 @@ func main() {
 				desk.WithWorker("crm", call(crm.Handle))
 				desk.WithWorker("delivery", call(delivery.Handle))
 				desk.WithWorker("files", call(files.Handle))
+				desk.WithWorker("social", call(social.Handle))
+				desk.WithImageGen(llm.ImageGenFromEnv())
 				desk.WithGuide(completer)
 				desk.WithOpsTelegram(opsBot)
 				desk.WithAcademyTelegram(acadBot)
@@ -114,7 +117,7 @@ func main() {
 			"vision_model": stack.VisionModel,
 			"vision_ready": stack.VisionModel != "",
 			"admin_ready":  adminReady,
-			"departments":  []string{"internal-ops", "accounts", "growth", "product-dev", "community", "crm", "legal", "delivery", "files"},
+			"departments":  []string{"internal-ops", "accounts", "growth", "product-dev", "community", "crm", "legal", "delivery", "files", "social"},
 		})
 	})
 	internalTok := strings.TrimSpace(os.Getenv("INTERNAL_API_TOKEN"))
@@ -130,6 +133,7 @@ func main() {
 	mux.HandleFunc("POST /departments/legal", departmentHandler(completer, completerErr, "legal", legal.Handle, desk, internalTok))
 	mux.HandleFunc("POST /departments/delivery", departmentHandler(completer, completerErr, "delivery", delivery.Handle, desk, internalTok))
 	mux.HandleFunc("POST /departments/files", departmentHandler(completer, completerErr, "files", files.Handle, desk, internalTok))
+	mux.HandleFunc("POST /departments/social", departmentHandler(completer, completerErr, "social", social.Handle, desk, internalTok))
 	mux.HandleFunc("POST /departments/hr", departmentHandler(completer, completerErr, "hr", hr.Handle, desk, internalTok))
 
 	srv := &http.Server{
@@ -217,6 +221,9 @@ func departmentHandler(c llm.Completer, initErr error, dept string, fn func(cont
 		}
 		if dept == "community" && desk != nil {
 			req = desk.EnrichCommunity(r.Context(), req)
+		}
+		if dept == "social" && desk != nil {
+			req = desk.EnrichSocial(r.Context(), req)
 		}
 		resp, err := fn(r.Context(), c, req)
 		contract.AttachChatID(&resp, req)

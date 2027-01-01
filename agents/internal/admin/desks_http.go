@@ -181,6 +181,11 @@ func (s *Server) deskAskPOST(w http.ResponseWriter, r *http.Request) {
 	if desk.Slug == "growth" {
 		s.applyDeckResponse(r.Context(), req, resp)
 	}
+	if desk.Slug == "social" {
+		s.applySocialResponse(r.Context(), req, resp)
+		http.Redirect(w, r, "/admin/social?ok=drafted", http.StatusSeeOther)
+		return
+	}
 	job, err := s.store.InsertDeskJob(r.Context(), jobFromWorker(desk.Slug, "desk", task, resp.StructuredData, resp.OutputText))
 	if err != nil {
 		s.render(w, "desks", s.deskListView(r, u, desk, err.Error(), ""))
@@ -242,6 +247,9 @@ func (s *Server) deskChatPOST(w http.ResponseWriter, r *http.Request) {
 	}
 	if desk.Slug == "growth" {
 		s.applyDeckResponse(r.Context(), req, resp)
+	}
+	if desk.Slug == "social" {
+		s.applySocialResponse(r.Context(), req, resp)
 	}
 	_, _ = s.store.InsertJobMessage(r.Context(), JobMessage{JobID: job.ID, AuthorKind: "worker", Body: reply})
 	http.Redirect(w, r, deskChatNext(r, desk.Path()+"?job="+strconv.FormatInt(job.ID, 10)+"&ok=chat"), http.StatusSeeOther)
@@ -415,6 +423,9 @@ func (s *Server) deskRequestFor(rctx context.Context, desk Desk, u *User, task s
 	if desk.Slug == "growth" && s != nil {
 		req = s.EnrichGrowth(rctx, req)
 	}
+	if desk.Slug == "social" && s != nil {
+		req = s.EnrichSocial(rctx, req)
+	}
 	if desk.Slug == "community" && s != nil {
 		req = s.EnrichCommunity(rctx, req)
 	}
@@ -502,6 +513,12 @@ func (s *Server) FileInboundJob(ctx context.Context, dept string, req contract.R
 	}
 	if dept == "growth" {
 		s.applyDeckResponse(ctx, req, resp)
+		if resp.StructuredData != nil {
+			sd = resp.StructuredData
+		}
+	}
+	if dept == "social" {
+		s.applySocialResponse(ctx, req, resp)
 		if resp.StructuredData != nil {
 			sd = resp.StructuredData
 		}

@@ -42,6 +42,7 @@ SMTP host in the credential (not in git as a secret): `smtppro.zoho.com:465` SSL
 | File | n8n id | Active | What it does |
 | --- | --- | --- | --- |
 | `n8n/workflows/smoke-growth.json` | `smkGrwthHttp0001` | no | Manual POST growth worker |
+| `n8n/workflows/smoke-social.json` | `smkSocialHttp0001` | no | Manual POST social worker |
 | `n8n/workflows/smoke-community.json` | `smkCommHttp0001` | no | Manual POST community worker |
 | `n8n/workflows/smoke-legal.json` | `smkLegalHttp0001` | no | Manual POST legal worker (review flags; must not send) |
 | `n8n/workflows/smoke-hr.json` | `smkHrHttp0000001` | no | Manual POST HR worker (draft JD; must not hire or send) |
@@ -75,6 +76,7 @@ SMTP host in the credential (not in git as a secret): `smtppro.zoho.com:465` SSL
 | `n8n/workflows/delay-apply.json` | `delayApply0000001` | yes | Every 2 minutes: apply Delivery plans whose delay has elapsed |
 | `n8n/workflows/seo-ga4.json` | `seoGa4Daily00001` | yes | 06:00 Lagos: Analytics Data API as `ga4-read` → `POST /internal/v1/seo/ga4`. Needs Defaults property id and n8n credential Google Analytics. |
 | `n8n/workflows/seo-gsc.json` | `seoGscDaily00001` | yes | 06:10 Lagos: Search Console searchAnalytics as `ga4-read` → `POST /internal/v1/seo/gsc`. Needs Defaults `sc-domain:…`, Search Console API, and `webmasters.readonly` on the same n8n credential. |
+| `n8n/workflows/social-cycle.json` | `socialCycle000001` | yes | 10:00 Lagos: `POST /internal/v1/social/cycle` drafts the next organic post onto Office → Social. Grok Bot posts it and files the live URL. Must be published. |
 
 UI leftover (not in git): `thnYcpkfxCvFveX8` “My workflow”.
 
@@ -84,6 +86,7 @@ UI leftover (not in git): `thnYcpkfxCvFveX8` “My workflow”.
 | --- | --- |
 | `/community` or `/cm` | community |
 | `/growth` | growth |
+| `/social` | social |
 | `/crm` | crm |
 | `/accounts` | accounts |
 | `/ops` | internal-ops |
@@ -96,7 +99,7 @@ UI leftover (not in git): `thnYcpkfxCvFveX8` “My workflow”.
 | none, 1:1 WhatsApp | growth (customers; CRM upsert) |
 | none, group | community |
 
-On the **Academy** bot, `/accounts` `/ops` `/legal` `/seo` `/file` `/hr` `/approve` `/kill` `/growth` `/crm` `/validate` `/today` `/idea` are refused. Those stay on the ops bot.
+On the **Academy** bot, `/accounts` `/ops` `/legal` `/seo` `/file` `/hr` `/approve` `/kill` `/growth` `/social` `/crm` `/validate` `/today` `/idea` are refused. Those stay on the ops bot.
 
 Unprefixed **Academy Telegram** group chat is community. Cloud API WhatsApp cannot join ordinary groups — do not try to add that number to the LMS WhatsApp room. Write the brief and catalog on **`/admin/community`**, add the Academy bot to the student Telegram group (BotFather: `/setprivacy` **Disable** so it hears unprefixed chat; `/setjoingroups` Enable). Join binds the `lms` mandate chat id if it was empty. Chatter (`speak: false`) is not sent. Monday 09:00 Lagos the worker introduces itself in each matched Telegram room (n8n send). Do not add the **ops** bot to student groups.
 
@@ -323,7 +326,7 @@ On that number, n8n routes customers only:
 | `/growth` | growth |
 | `/crm` | crm |
 | none, 1:1 | growth (CRM upsert on every DM with a phone) |
-| `/accounts` `/ops` `/legal` `/seo` `/today` `/file` `/approve` | refused (`access_denied`) — staff use ops Telegram |
+| `/accounts` `/ops` `/legal` `/seo` `/social` `/today` `/file` `/approve` | refused (`access_denied`) — staff use ops Telegram |
 
 Student rooms are **Academy Telegram**, not this WhatsApp number. Cloud API Business numbers cannot be added to ordinary WhatsApp groups. Keep this number for 1:1 customers. Add the Academy bot to the group; the `lms` mandate chat id binds on join. Do not create a second WhatsApp number for community.
 

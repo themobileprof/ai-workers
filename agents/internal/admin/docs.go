@@ -144,6 +144,15 @@ var docCatalog = []DocMeta{
 		Prefixes: []string{"Run", "Ask placement", "/validate", "Dates", "this-week note"},
 	},
 	{
+		Slug:     "social",
+		Title:    "Social",
+		Kicker:   "Organic posts",
+		Path:     "POST /departments/social · /admin/social",
+		Wire:     "live",
+		Summary:  "Drafts the next organic post from the Card, named CRM cells, and ranks on the Social book. Gemini draws a still when a picture helps. Grok Bot posts on the accounts you granted. You rank the live post from 1 to 5 so the next draft can learn. The 10:00 Lagos cycle files a ready post. This clerk does not send WhatsApp or email.",
+		Prefixes: []string{"/social", "Office → Social", "10:00 cycle"},
+	},
+	{
 		Slug:     "growth",
 		Title:    "Growth",
 		Kicker:   "Front office",

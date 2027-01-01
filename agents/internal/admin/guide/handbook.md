@@ -37,6 +37,7 @@ Do this, in order:
 - Path: `/admin/desks/{slug}` after the owner ticked that slug on your card.
 - Accounts `/accounts` — Books classifier. n8n posts to Zoho Books and Paystack. Go never computes VAT.
 - Growth `/growth` — sales copy, replies, a pitch-deck session, and a Google Search ads pack on the bet when you ask. Chat slides on Deck or RSA steps on Ads. Ask on `/admin/growth` issues a markdown URL. Pitch: paste into Slides. Ads: Accept, then either follow Book it yourself in the Ads UI or Place (n8n holds the OAuth tokens). The clerk cannot send or spend from chat. Bare 1:1 chat is Growth (sales). Inbound info@ is CRM.
+- Social `/social` — organic posts. Office → Social (`/admin/social`) lists ready and live posts. Rank a live post from 1 to 5. Gemini draws a still when needed. Grok Bot posts on the accounts you granted. The 10:00 Lagos cycle drafts the next ready row. You do not Accept a Social draft.
 - Community `/cm` `/community` — Academy Telegram rooms. Mandates at `/admin/community`. Cloud API WhatsApp cannot join ordinary groups.
 - CRM `/crm` — Office → CRM is the conversion book. WhatsApp, info@, calls, and `/crm` file a timeline on the person. `/crm follow up Apex` proposes the next step from that story. The 08:30 Telegram card lists due dates to owner/BDM. Won stays for a later upsell. It does not send.
 - Legal `/legal` — NDA and contract proposals. Accept on `/admin/legal`. The worker cannot send. Telegram watch flags labour/CAC/NDPR/CBN after another worker answers. Caution and stop also file a Legal job.
@@ -77,6 +78,7 @@ Do not give each department its own WhatsApp. One ops Telegram, one Academy Tele
 | `/file` | files (ops Telegram; Accept on Files) |
 | `/today` `/pm` `/idea` | delivery (ops Telegram) |
 | `/growth` | growth |
+| `/social` | social |
 | `/crm` | crm |
 | `/cm` `/community` | community |
 | `/validate` | product-dev (ops Telegram) |

@@ -28,6 +28,11 @@ func guideReads(kind string) []DeskLink {
 			DeskLink{Href: "/admin/settings?tab=seo", Label: "Search Console / GA4", Why: "Property ids n8n uses for the daily pulls. ga4-read must be a Viewer on GA4 and a user on Search Console."},
 			DeskLink{Href: "/admin/projects", Label: "Projects", Why: "Public URL, GitHub repo, and the Funnel, Cells, and Lead lines from TRAFFIC.md. Cursor opens that repo. WhatsApp reads the same lines."},
 		)
+	case "social":
+		out = append(out,
+			DeskLink{Href: "/admin/social", Label: "Social book", Why: "Live posts and 1–5 ranks. The next draft reads this page."},
+			DeskLink{Href: "/admin/projects", Label: "Projects", Why: "The Card one-liner, public URL, and Cells line are the facts a post may use."},
+		)
 	case "growth":
 		out = append(out,
 			DeskLink{Href: "/admin/growth", Label: "Growth book", Why: "Accept lives here. Download the deck pack or give Cursor the URL."},
@@ -59,7 +64,7 @@ func guideReads(kind string) []DeskLink {
 			DeskLink{Href: "/admin/docs", Label: "Docs index", Why: "How you fit, then the sheet that matches your People card."},
 		)
 	}
-	if kind != "hr" && kind != "files" {
+	if kind != "hr" && kind != "files" && kind != "social" {
 		out = append(out, DeskLink{
 			Href:  "/admin/docs/handler",
 			Label: "Running a worker",
@@ -78,6 +83,8 @@ func shortDocWhy(kind, summary string) string {
 	switch kind {
 	case "accounts":
 		return "What the classifier may name. It never computes VAT."
+	case "social":
+		return "Organic posts and the ranks that teach the next draft. Grok Bot posts; you rank."
 	case "growth":
 		return "Replies, copy, and a pitch-deck session when you ask. It cannot send WhatsApp or email itself."
 	case "community":

@@ -332,6 +332,9 @@ func (s *Server) callDepartment(ctx context.Context, dept string, req contract.R
 	if dept == "community" {
 		req = s.EnrichCommunity(ctx, req)
 	}
+	if dept == "social" {
+		req = s.EnrichSocial(ctx, req)
+	}
 	fn := s.deptFunc(dept)
 	if fn == nil {
 		return contract.Fail("no worker for " + dept), nil

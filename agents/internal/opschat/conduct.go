@@ -62,6 +62,7 @@ Pick exactly one intent:
 Departments (for work/plan only):
 - delivery — field reportage and this week's work
 - growth — sales copy, pitch deck, Search ads pack (draft only — Place is desk)
+- social — organic posts, content-type learning, Social book ranks. Grok Bot posts. Rank on /admin/social
 - legal — NDA/contract draft or claims review
 - files — data-room classify
 - accounts — receipt/bill/invoice for Books

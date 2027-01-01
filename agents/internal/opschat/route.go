@@ -40,6 +40,7 @@ var prefixCommands = []struct {
 	{regexp.MustCompile(`^/ops(?:@\w+)?\b\s*`), "internal-ops", ""},
 	{regexp.MustCompile(`^/validate(?:@\w+)?\b\s*`), "product-dev", ""},
 	{regexp.MustCompile(`^/growth(?:@\w+)?\b\s*`), "growth", ""},
+	{regexp.MustCompile(`^/social(?:@\w+)?\b\s*`), "social", ""},
 	{regexp.MustCompile(`^/crm(?:@\w+)?\b\s*`), "crm", ""},
 	{regexp.MustCompile(`^/legal(?:@\w+)?\b\s*`), "legal", ""},
 	{regexp.MustCompile(`^(?:/today|/pm)(?:@\w+)?\b\s*`), "delivery", "report"},
@@ -272,7 +273,7 @@ func defaultTask(dept string, in Inbound) string {
 // AllowedDepartments is what Classify may return.
 func AllowedDepartments() []string {
 	return []string{
-		"delivery", "growth", "legal", "files", "accounts", "internal-ops",
+		"delivery", "growth", "social", "legal", "files", "accounts", "internal-ops",
 		"crm", "product-dev", "community", "hr",
 	}
 }

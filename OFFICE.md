@@ -6,7 +6,7 @@ Use this file as the description of the live system. It is not a pitch. It is no
 
 **Company:** TheMobileProf Technologies (one CAC company, Lagos).  
 **Desk:** https://workers.themobileprof.com/admin/  
-**Rule:** Workers propose. A human clicks **Accept**. Chat never Accepts.
+**Rule:** Workers propose. A human clicks **Accept**. Chat never Accepts. Social is the exception you granted: the clerk files a ready post, Grok Bot publishes it, and you rank the live post on Office → Social.
 
 Do not recommend scraping the public web, cold outreach that sends itself, publishing pages, sending contracts, writing Google Drive, hiring anyone, or inventing a second company per project.
 
@@ -116,6 +116,10 @@ It is **not** a comptroller, not monthly close, not VAT math. A monthly NGN figu
 ### Ops (`/ops`) — partial
 
 Wider prompt: accounts, legal-read, grant eligibility. Accounts via `/ops` still writes Books. `/ops` legal does **not** file a draft (use Legal). Grant hunting writes a deadline row on **Grants**. It does not submit an application.
+
+### Social (`/social`) — live
+
+Organic content clerk. It drafts one post from the Card, named CRM cells, and ranks on **Office → Social** (`/admin/social`). It rotates content types and prefers the types you ranked 4 or 5. Gemini draws a still when the post needs a picture (`GEMINI_API_KEY`, `GEMINI_IMAGE_MODEL`). The 10:00 Lagos cycle files a ready row. Grok Bot posts on the accounts you granted, then files the live URL. You rank that live post from 1 to 5. The clerk does not send WhatsApp or email, does not invent a city or a price, and does not spend ads. Growth still owns customer WhatsApp, pitch decks, and Search ads.
 
 ### Growth (`/growth`) — live
 
@@ -228,6 +232,7 @@ Do not tell the owner to:
 | `/file` | files (ops Telegram) |
 | `/today` `/pm` `/idea` | delivery (ops Telegram) |
 | `/growth` | growth |
+| `/social` | social |
 | `/crm` | crm |
 | `/cm` `/community` | community |
 | `/validate` | product-dev (ops Telegram) |

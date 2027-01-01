@@ -95,10 +95,10 @@ Secrets stay in the VM `.env` or n8n Credentials, never git. Accounts / Books / 
 
 - **Id:** `gemini`
 - **URL:** https://ai.google.dev/
-- **Role:** Vision OCR for receipt/invoice photos. Default model gemini-3.6-flash. Does not invent amounts when the image is unreadable. Also a text fallback when the primary chat provider errors (desk Help? bot included).
-- **Where:** Go agents when `context_data` includes `image_base64`. n8n downloads Telegram/WhatsApp photos.
+- **Role:** Vision OCR for receipt/invoice photos. Default model gemini-3.6-flash. Does not invent amounts when the image is unreadable. Also a text fallback when the primary chat provider errors (desk Help? bot included). Social posts that need a still use the same key and `GEMINI_IMAGE_MODEL` (default `gemini-3.1-flash-lite-image`).
+- **Where:** Go agents when `context_data` includes `image_base64`. n8n downloads Telegram/WhatsApp photos. Social cycle and the Social book call Gemini image generation when a draft sets `image_prompt`.
 - **Secrets:** `GEMINI_API_KEY` on the VM `.env` → agents container.
-- **Env:** `GEMINI_API_KEY`, `GEMINI_MODEL`, `GEMINI_BASE_URL`
+- **Env:** `GEMINI_API_KEY`, `GEMINI_MODEL`, `GEMINI_IMAGE_MODEL`, `GEMINI_BASE_URL`
 
 ### Fathom
 
@@ -196,6 +196,42 @@ Secrets stay in the VM `.env` or n8n Credentials, never git. Accounts / Books / 
 - **Secrets:** OAuth tokens in n8n credential Facebook Ads (`ads_management`). Never `.env`, never the Go worker.
 - **n8n credentials:** `Facebook Ads`
 - **Desk keys:** `ads.meta_ad_account_id`, `ads.meta_page_id`, `ads.daily_cap`, `ads.campaign_status`
+
+### LinkedIn organic posts
+
+- **Id:** `linkedin-organic`
+- **URL:** https://www.linkedin.com/developers/
+- **Role:** Company Page posts (and, if you grant it, member posts). The Social clerk drafts; Grok Bot currently publishes on the accounts you granted. The office does not yet call the LinkedIn Posts API.
+- **Where:** When posting is wired, n8n will call `POST https://api.linkedin.com/rest/posts` with `w_organization_social` for a Page. The authenticated member must be ADMINISTRATOR, CONTENT_ADMIN, or DIRECT_SPONSORED_CONTENT_POSTER on that Page. Community Management API is a vetted product: apply on the app Products tab, start on Development tier, then Standard for live volume.
+- **Secrets:** OAuth client secret and member access token belong in n8n Credentials, never git, never the Go worker. Page organization id belongs on desk Defaults once that key exists.
+- **Needs:** A LinkedIn Page, a developer app tied to that Page, and Community Management API approval. Do not paste tokens into chat or Defaults.
+
+### X organic posts
+
+- **Id:** `x-organic`
+- **URL:** https://console.x.com/
+- **Role:** Posts on the company X account. The Social clerk drafts; Grok Bot currently publishes on the accounts you granted. The office does not yet call the X API.
+- **Where:** When posting is wired, n8n will call `POST https://api.x.com/2/tweets` with a user token that has `tweet.write`. The API is pay-per-use: buy credits in the Developer Console before any call succeeds. A post without a URL is billed at the create-post rate; a post that contains a URL is billed higher. Current rates live in the console.
+- **Secrets:** API key, API secret, OAuth 2.0 client id and secret, and the user access token (plus refresh token if you use `offline.access`) belong in n8n Credentials, never git, never the Go worker.
+- **Needs:** An X account that owns the developer app, a funded credit balance, and Read and write app permissions.
+
+### Facebook Page organic posts
+
+- **Id:** `facebook-organic`
+- **URL:** https://developers.facebook.com/
+- **Role:** Organic posts on the company Facebook Page. This is separate from Facebook Ads Place. The Social clerk drafts; Grok Bot currently publishes on the accounts you granted. The office does not yet call the Pages feed API.
+- **Where:** When posting is wired, n8n will call `POST /{page-id}/feed` or `/{page-id}/photos` with a Page access token and `pages_manage_posts`. The Facebook Ads credential (`ads_management`) does not grant organic Page posting.
+- **Secrets:** Page access token or Business system-user token in n8n Credentials, never git, never the Go worker. Page id can reuse Defaults `ads.meta_page_id` once posting is wired.
+- **Needs:** A Meta Business app, Facebook Login for Business, Page admin on the posting Page, and App Review Advanced Access before anyone outside the app roles can connect. Standard Access is enough while you and other app-role people test.
+
+### Instagram organic posts
+
+- **Id:** `instagram-organic`
+- **URL:** https://developers.facebook.com/docs/instagram-platform
+- **Role:** Feed photos on a professional Instagram account. The Social clerk drafts; Grok Bot currently publishes on the accounts you granted. The office does not yet call Instagram content publishing.
+- **Where:** When posting is wired, n8n will create a media container (`POST /{ig-id}/media` with a public `image_url`) and then `POST /{ig-id}/media_publish`. Instagram fetches the image from a public URL, so the still must be reachable on the internet at publish time. JPEG is the supported still format. An account can publish 100 API posts in a 24-hour window.
+- **Secrets:** Page or Instagram user token with `instagram_content_publish` (Facebook Login) or `instagram_business_content_publish` (Instagram Login) in n8n Credentials, never git, never the Go worker.
+- **Needs:** A professional Instagram account linked to the Facebook Page, the same Meta app as Page posting, and a public image URL. Page Publishing Authorization must be complete if Meta requires it on that Page.
 
 ### Pexels
 

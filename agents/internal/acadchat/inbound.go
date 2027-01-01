@@ -203,7 +203,7 @@ var (
 	helpRe   = regexp.MustCompile(`^/(help)(?:@\w+)?\b`)
 	startRe  = regexp.MustCompile(`(?i)^/start(?:@\w+)?(?:\s+(\S+))?`)
 	inviteRe = regexp.MustCompile(`(?i)^/invite(?:@\w+)?\b`)
-	opsRe    = regexp.MustCompile(`^/(approve|kill|stop|accounts|ops|legal|hr|seo|growth|crm|validate|today|pm|idea|file)(?:@\w+)?\b`)
+	opsRe    = regexp.MustCompile(`^/(approve|kill|stop|accounts|ops|legal|hr|seo|growth|social|crm|validate|today|pm|idea|file)(?:@\w+)?\b`)
 	cmRe     = regexp.MustCompile(`^(?:/community|/cm)(?:@\w+)?\b\s*`)
 	emailRe  = regexp.MustCompile(`(?i)[a-z0-9._%+\-]+@[a-z0-9.\-]+\.[a-z]{2,}`)
 	payAskRe = regexp.MustCompile(`(?i)\b(pay|paid|payment|billing|invoice|receipt|checkout|enrol+?|enroll)\b`)

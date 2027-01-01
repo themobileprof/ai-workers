@@ -4,7 +4,7 @@ This is the operator manual for the company desk at [workers.themobileprof.com](
 
 When you are signed in, the same manual lives at **Docs → How you run this office** (`/admin/docs/howto`). Seat sheets (owner, BDM, project face, field week, handler) stay under **How you fit**. JSON specimens for people who run a worker sit on each desk sheet. Vendor ids and secrets are listed in [`TOOLS.md`](TOOLS.md). Channel bots, n8n workflow ids, and webhook notes are in [`CHANNEL_SETUP.md`](CHANNEL_SETUP.md).
 
-Workers propose. A human clicks **Accept** on the desk. Chat never Accepts, never Places an ad, and never sends mail or WhatsApp on its own.
+Workers propose. A human clicks **Accept** on the desk. Chat never Accepts, never Places an ad, and never sends mail or WhatsApp on its own. Social is the one desk where you granted generate-and-post: the clerk files a ready post, Grok Bot publishes it on the accounts you granted, and you rank the live post on Office → Social.
 
 ---
 
@@ -46,6 +46,7 @@ These jobs fire on Lagos time whether or not you are at the desk.
 | 06:20 | Paid GA4 for the last 7 days, plus the funnel of events that already fire | The Growth book. If there were paid sessions, Go files one **proposed** glance job for that Lagos day, and a Product job per bet that got sessions. The glance does not Place. The Product job proposes evidence and winning Search segments; it does not mark the Card mature and it does not Place. |
 | 07:00 | Ads prune | After a campaign has run a full week, prune pauses a cell that spent with 0 clicks and turns off Lagos dayparts that wasted while another daypart got clicks. Conversions wait 14 days and at least 5 clicks, and only if tracking already fired. |
 | 08:30 | Today on the desk | Ops Telegram lists today’s Delivery tasks, Coming up dates, and (for owner and BDM) CRM due rows. |
+| 10:00 | Social cycle | n8n asks the Social clerk for the next organic post. The ready row lands on Office → Social. Grok Bot posts it, then files the live URL. You rank that post from 1 to 5. |
 | 09:00 Monday | Class intro | The Academy bot introduces itself in each mandated room whose linked bet stage allows pings. |
 | 09:15 | Scholarship nudge | A short reminder only when a scholarship season ends within 21 days. It never posts a discount code. |
 | 09:30 | Class check-in | On greeting days only: a greeting, a where-are-you, or a lesson question, **only** when a student talked, asked a lesson question, or confirmed an invite yesterday. A quiet class gets no morning post. Airtime days skip this post. The host LLM may reword; Go keeps the facts. |
@@ -109,7 +110,19 @@ Search the Pexels phrases yourself, download stills, and `/file` them under **pr
 
 ---
 
-## 6. Onsite SEO and funnels (not a worker)
+## 6. Social posts and ranks
+
+Open **Office → Social** (`/admin/social`). Owner and BDM can open that book without a desk tick. Tick Social on a handler who should also Ask `/social`.
+
+The clerk drafts from the Card one-liner, public URL, Cells, and named CRM `Cell:` lines. It must not invent a city, a price, or traction. It rotates content types and prefers the types you ranked 4 or 5. Gemini draws a still when the post needs a picture.
+
+Grok Bot posts on the LinkedIn, X, Facebook, or Instagram accounts you granted. After the post is live, file the URL on the same card. Then rank it from 1 to 5. That rank is the feedback the next draft reads. You do not Accept a Social draft.
+
+On ops Telegram, `/social Draft the next HomeGauge post` files the same kind of ready row. Customer WhatsApp stays Growth. Google Ads stay a spare probe on the Growth book.
+
+---
+
+## 7. Onsite SEO and funnels (not a worker)
 
 There is no SEO clerk. `/seo` on ops Telegram says the worker is gone.
 
@@ -127,7 +140,7 @@ GA4 and Search Console **ids** live on Defaults → Traffic. Last-28-days snapsh
 
 ---
 
-## 7. Community (Academy rooms)
+## 8. Community (Academy rooms)
 
 Create one **mandate** per student Telegram room at `/admin/community` (brief, catalog, chat id). Add the Academy bot to the group so the `lms` chat id can bind.
 
@@ -139,7 +152,7 @@ Campus trainings belong on the project **Dates** tab, not on Community. Customer
 
 ---
 
-## 8. CRM
+## 9. CRM
 
 Office → CRM (`/admin/crm`) is the conversion book: a person, an offer, a stage, and a timeline of email, WhatsApp, and calls.
 
@@ -149,7 +162,7 @@ Won stays on the book for a later upsell. CRM never sends mail or WhatsApp. n8n 
 
 ---
 
-## 9. Accounts and Books
+## 10. Accounts and Books
 
 On ops Telegram, send a receipt with `/accounts`, or with `/ops` when the classifier routes it to accounts.
 
@@ -157,7 +170,7 @@ The clerk names the Zoho document (expense, bill, or invoice). n8n posts it. Go 
 
 ---
 
-## 10. Legal
+## 11. Legal
 
 On the project, open Legal → Ask draft, or send `/legal` on ops Telegram. Accept the proposal on `/admin/legal`, then copy the text yourself. The clerk cannot email the other party.
 
@@ -165,7 +178,7 @@ After another desk answers on ops Telegram, Legal **watch** flags labour, CAC, N
 
 ---
 
-## 11. Delivery and Files
+## 12. Delivery and Files
 
 **Delivery** (`/admin/delivery`) is the week board across every bet. You add a task, Ask a plan, or accept Fathom notes after a recording (put the bet slug in the calendar title). Plans write after a delay unless you Turn away. On ops Telegram, write what happened in your own words. The clerk logs CRM, Dates, Card notes, and spend from that paragraph. Your own tasks may close immediately when the titles match.
 
@@ -173,7 +186,7 @@ After another desk answers on ops Telegram, Legal **watch** flags labour, CAC, N
 
 ---
 
-## 12. Defaults versus secrets
+## 13. Defaults versus secrets
 
 | Lives on Defaults (`/admin/settings`) | Lives in the VM `.env` or n8n Credentials |
 | --- | --- |
@@ -186,7 +199,7 @@ Saving one Defaults tab does not wipe the others. Use **Amend this group** on th
 
 ---
 
-## 13. What to open when
+## 14. What to open when
 
 | If you want to… | Open |
 | --- | --- |
@@ -198,6 +211,7 @@ Saving one Defaults tab does not wipe the others. Use **Amend this group** on th
 | Titles, phrases, and the ads funnel for a public site | Cursor in the bet repo, `TRAFFIC.md`, then the Funnel field on Card |
 | Walk a pitch | Project → **Deck** |
 | Draft ads and then spend | Project → **Ads** → Accept → **Book it yourself** or **Place** |
+| Rank a live social post | Office → **Social** (`/admin/social`) |
 | See whether ads became sessions | The GA4 block on the Growth book, or the morning glance job |
 | Send class ₦500 | Mandates plus the 16:00 clock on airtime days. Do not Ask Community from customer WhatsApp to “send airtime” |
 | Book a receipt | Ops Telegram `/accounts` |
@@ -207,6 +221,6 @@ Saving one Defaults tab does not wipe the others. Use **Amend this group** on th
 
 ---
 
-## 14. Cursor in this repo
+## 15. Cursor in this repo
 
 Architecture constraints live in [`CURSOR_INSTRUCTIONS.md`](CURSOR_INSTRUCTIONS.md). The live-system description is [`OFFICE.md`](OFFICE.md). Do not recommend scraping the public web, auto-send, auto-Place, or a second company per bet.

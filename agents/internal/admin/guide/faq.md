@@ -103,6 +103,10 @@ Tick Legal on the handler. Workers → Legal → Ask for the draft you need. Wai
 
 The front desk is Growth. Every 1:1 message is sales. Anyone can DM; there is no number allowlist. That turn attaches every public product from the project Cards (name, one-liner, URL, and the Cells and Lead lines when the SEO tab has them). Later messages stay on that product until they name another. The clerk asks at most one missing fact — what they need, where they are, or what role they have — and appends `Cell: place × role × job` on the CRM note. A form on the site that opens WhatsApp with those answers is the same person. Academy course questions also get the live LMS catalog. The clerk must not invent a price and must not say “bet”. Customers hear product, offer, or project. WhatsApp still cannot run a pitch-deck or ads session.
 
+## How do I rank a social post?
+
+Open the Social book at `/admin/social`. After Grok Bot posts and the live URL is on the card, save a rank from 1 to 5. An optional note stays with that rank. The next draft prefers the content types you ranked 4 or 5. Generate next post on that page, or wait for the 10:00 cycle. You do not Accept a Social draft. The clerk must not invent a city or a price. Customer WhatsApp stays Growth.
+
 ## How do I ask for a pitch deck?
 
 Tick Growth. Write the Card one-liner first. Open the project → Deck → Start session, or `/growth Pitch deck for HomeGauge` on ops Telegram. Chat each Kawasaki slide until the copy is right. The markdown pack updates every turn — download it or give Cursor the URL. You paste into Slides. Export a PDF and `/file` it under **product**. The clerk cannot send or invent traction. Chat never Accepts. Paste into `/legal` if you need a claims review — Legal does not write the plan. Customer WhatsApp cannot run this session.

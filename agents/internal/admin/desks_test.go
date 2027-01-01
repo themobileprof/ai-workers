@@ -19,6 +19,10 @@ func TestAllDesksUnique(t *testing.T) {
 	if _, ok := LookupDesk("delivery"); !ok {
 		t.Fatal("delivery")
 	}
+	soc, ok := LookupDesk("social")
+	if !ok || soc.BookPath != "/admin/social" {
+		t.Fatal("social book")
+	}
 	if _, ok := LookupDesk("hr"); ok {
 		t.Fatal("hr desk removed")
 	}
@@ -159,7 +163,7 @@ func TestDeskNavOn(t *testing.T) {
 	if officeMenuOn("home") || officeMenuOn("flows") || officeMenuOn("guide") || officeMenuOn("docs") {
 		t.Fatal("docs, n8n, and Asked are not Office books")
 	}
-	if !officeMenuOn("settings") || !officeMenuOn("files") || !officeMenuOn("grants") || !officeMenuOn("crm") {
+	if !officeMenuOn("settings") || !officeMenuOn("files") || !officeMenuOn("grants") || !officeMenuOn("crm") || !officeMenuOn("social") {
 		t.Fatal("office menu")
 	}
 }
